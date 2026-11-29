@@ -374,7 +374,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed top-24 left-1/2 -translate-x-1/2 w-[92vw] max-w-[32rem] bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl border border-gray-100 dark:border-white/5 overflow-hidden z-[100] xl:absolute xl:top-auto xl:left-auto xl:right-0 xl:mt-2 xl:w-96 xl:max-w-none xl:translate-x-0"
+                        className="fixed top-24 right-2 z-[100] w-[calc(100vw-1rem)] max-w-[32rem] translate-x-0 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-2xl dark:border-white/5 dark:bg-[#1c1c1e] sm:right-3 sm:w-[min(92vw,32rem)]"
                     >
                         <div className="p-4 border-b border-gray-100 dark:border-white/5 flex justify-between items-center bg-gray-50/50 dark:bg-white/5">
                             <h3 className="font-black text-gray-800 dark:text-white">{txt.title}</h3>
@@ -397,7 +397,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                             </div>
                         )}
 
-                        <div className="max-h-[400px] overflow-y-auto">
+                        <div className="max-h-[calc(100vh-10rem)] overflow-x-hidden overflow-y-auto">
                             {notifications.length === 0 ? (
                                 <div className="p-8 text-center text-gray-400">
                                     <Bell size={32} className="mx-auto mb-2 opacity-50" />
@@ -418,7 +418,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 {item.type === 'order' ? (
-                                                    <p className="text-sm font-bold text-gray-800 dark:text-white mb-1">
+                                                    <p className="mb-1 break-words text-sm font-bold leading-6 text-gray-800 dark:text-white">
                                                         {txt.new_order} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span>
                                                     </p>
                                                 ) : (
