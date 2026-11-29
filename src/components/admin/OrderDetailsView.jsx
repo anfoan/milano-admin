@@ -4,7 +4,7 @@ import {
     AlertCircle, Phone, MapPin, User, Mail, Calendar, CreditCard,
     Copy, ExternalLink, Plus, ShoppingBag, MessageCircle, Pencil, Save, X, Trash2, Search
 } from 'lucide-react';
-import { doc, updateDoc, collection, onSnapshot, query, limit } from 'firebase/firestore';
+import { doc, updateDoc, collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { syncWalletRewardForOrderStatus } from '../../lib/walletRewards';
 import { syncOrderInventoryForStatus } from '../../lib/orderInventorySync';
@@ -124,8 +124,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
     // Fetch All Products for Search
     React.useEffect(() => {
         if (!isEditing) return;
-        const q = query(collection(db, "products"), limit(50));
-        const unsub = onSnapshot(q, (snap) => {
+        const unsub = onSnapshot(collection(db, "products"), (snap) => {
             setAllProducts(snap.docs.map(doc => ({ id: doc.id, ...doc.data() })));
         });
         return () => unsub();
