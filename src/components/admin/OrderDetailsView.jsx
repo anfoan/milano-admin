@@ -17,6 +17,22 @@ import { getAvailableProductStock, getSizeStock } from '../../lib/stockUtils';
 
 const toEnglishDigits = (value) => String(value ?? '').replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776));
 
+const getPaymentMethodLabel = (value, lang = 'ar') => {
+    const method = String(value || '').trim().toLowerCase();
+    if (lang !== 'ar') {
+        return method === 'cod' ? 'Cash on delivery'
+            : method === 'whatsapp' ? 'WhatsApp'
+                : method === 'wallet' || method === 'jib' || method === 'jib_wallet' || method === 'card' ? 'Jib Wallet'
+                    : method === 'transfer' ? 'Bank transfer'
+                        : method === 'cash' || method === 'manual' || !method ? 'Cash' : String(value);
+    }
+    return method === 'cod' ? 'الدفع عند الاستلام'
+        : method === 'whatsapp' ? 'واتساب'
+            : method === 'wallet' || method === 'jib' || method === 'jib_wallet' || method === 'card' ? 'محفظة جيب'
+                : method === 'transfer' ? 'تحويل بنكي'
+                    : method === 'cash' || method === 'manual' || !method ? 'نقدي / كاش' : String(value);
+};
+
 const formatOrderDateTime = (value, useArabicPeriod = true) => {
     const formatParts = (day, month, year, hours, minutes) => {
         const hour24 = Number(hours) || 0;
@@ -329,6 +345,8 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
 
     const txt = t[lang];
     const isRTL = lang === 'ar';
+    const orderPaymentMethod = order.paymentMethod || order.formData?.paymentMethod;
+    const editPaymentMethod = editOrder.formData?.paymentMethod || editOrder.paymentMethod || 'cash';
 
     // --- Actions ---
     const handleStatusUpdate = async (newStatus) => {
@@ -706,17 +724,23 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                     <MessageCircle className="text-blue-600" size={20} />
                                     <span>{txt.payment_method}</span>
                                     {isEditing ? (
-                                        <input
-                                            type="text"
-                                            value={editOrder.formData?.paymentMethod || ''}
+                                        <select
+                                            value={editPaymentMethod}
                                             onChange={(e) => handleUpdateField('paymentMethod', e.target.value, true)}
-                                            className="px-2 py-1 bg-white border border-blue-200 rounded text-xs font-bold text-gray-800 outline-none focus:border-blue-500 w-32"
-                                            placeholder={txt.val_manual}
-                                        />
+                                            className="px-2 py-1 bg-white border border-blue-200 rounded text-xs font-bold text-gray-800 outline-none focus:border-blue-500 w-40"
+                                        >
+                                            <option value="cash">{getPaymentMethodLabel('cash', lang)}</option>
+                                            <option value="card">{getPaymentMethodLabel('card', lang)}</option>
+                                            <option value="transfer">{getPaymentMethodLabel('transfer', lang)}</option>
+                                            <option value="cod">{getPaymentMethodLabel('cod', lang)}</option>
+                                            <option value="whatsapp">{getPaymentMethodLabel('whatsapp', lang)}</option>
+                                            <option value="wallet">{getPaymentMethodLabel('wallet', lang)}</option>
+                                            {!['cash', 'card', 'transfer', 'cod', 'whatsapp', 'wallet'].includes(String(editPaymentMethod).toLowerCase()) && (
+                                                <option value={editPaymentMethod}>{getPaymentMethodLabel(editPaymentMethod, lang)}</option>
+                                            )}
+                                        </select>
                                     ) : (
-                                        <span>
-                                            {order.formData?.paymentMethod === 'whatsapp' ? txt.val_whatsapp : (order.formData?.paymentMethod === 'cod' ? txt.val_cod : (order.formData?.paymentMethod || txt.val_manual))}
-                                        </span>
+                                        <span>{getPaymentMethodLabel(orderPaymentMethod, lang)}</span>
                                     )}
                                 </div>
 
@@ -889,7 +913,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                     <div className="space-y-2 text-gray-500 font-bold text-sm">
                                         <p>{order.formData?.city || txt.val_sanaa}</p>
                                         <p>{txt.payment_gateway} {order.formData?.paymentMethod === 'whatsapp' ? txt.val_manual : (order.formData?.paymentMethod === 'cod' ? txt.val_cod_gateway : txt.val_manual)}</p>
-                                        <p>{txt.payment_method} {order.formData?.paymentMethod === 'whatsapp' ? txt.val_whatsapp : (order.formData?.paymentMethod === 'cod' ? txt.val_cod : (order.formData?.paymentMethod || txt.val_manual))}</p>
+                                        <p>{txt.payment_method} {getPaymentMethodLabel(orderPaymentMethod, lang)}</p>
                                         <p className="dir-ltr font-mono">{order.formData?.phone}</p>
                                         <p>{order.formData?.address}</p>
                                         <p>{txt.val_yemen}</p>
@@ -1210,7 +1234,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                 <div className="space-y-2 text-gray-500 font-bold text-sm">
                                     <p>{(isEditing ? editOrder.formData?.city : order.formData?.city) || txt.val_sanaa}</p>
                                     <p>{txt.payment_gateway} {(isEditing ? editOrder.formData?.paymentMethod : order.formData?.paymentMethod) === 'whatsapp' ? txt.val_manual : ((isEditing ? editOrder.formData?.paymentMethod : order.formData?.paymentMethod) === 'cod' ? txt.val_cod_gateway : txt.val_manual)}</p>
-                                    <p>{txt.payment_method} {(isEditing ? editOrder.formData?.paymentMethod : order.formData?.paymentMethod) === 'whatsapp' ? txt.val_whatsapp : ((isEditing ? editOrder.formData?.paymentMethod : order.formData?.paymentMethod) === 'cod' ? txt.val_cod : ((isEditing ? editOrder.formData?.paymentMethod : order.formData?.paymentMethod) || txt.val_manual))}</p>
+                                    <p>{txt.payment_method} {getPaymentMethodLabel(isEditing ? editPaymentMethod : orderPaymentMethod, lang)}</p>
                                     {(isEditing ? editOrder.formData?.address : order.formData?.address) && (isEditing ? editOrder.formData?.address : order.formData?.address) !== '---' && <p>{isEditing ? editOrder.formData.address : order.formData.address}</p>}
                                     <p>{txt.val_yemen}</p>
                                 </div>
