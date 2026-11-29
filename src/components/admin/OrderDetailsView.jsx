@@ -404,9 +404,19 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
         }
     };
 
+    const findProductForItem = (item) => {
+        if (!item) return null;
+        const itemId = String(item.id || item.productId || '').trim();
+        const itemTitle = String(item.title || item.name || '').trim();
+        return allProducts.find(product => (
+            (itemId && String(product.id || product.productId || '').trim() === itemId)
+            || (itemTitle && String(product.name || product.title || '').trim() === itemTitle)
+        )) || null;
+    };
+
     const handleUpdateItem = (idx, field, value) => {
         const newItems = [...editOrder.cartItems];
-        const product = allProducts.find(p => p.id === newItems[idx]?.id);
+        const product = findProductForItem(newItems[idx]);
 
         // Handle numeric fields
         if (field === 'price' || field === 'quantity') {
@@ -431,7 +441,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
 
     const handleUpdateItemSize = (idx, value) => {
         const newItems = [...editOrder.cartItems];
-        const product = allProducts.find(p => p.id === newItems[idx]?.id);
+        const product = findProductForItem(newItems[idx]);
         const available = product ? getSizeStock(product, value) : 0;
         newItems[idx].selectedSize = value;
         newItems[idx].size = value;
@@ -1143,7 +1153,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                                                         className="w-full px-2 py-0.5 bg-white border border-gray-200 rounded text-[10px] font-bold text-gray-600 outline-none focus:border-blue-500 cursor-pointer"
                                                                     >
                                                                         {(() => {
-                                                                            const product = allProducts.find(p => p.id === item.id);
+                                                                            const product = findProductForItem(item);
                                                                             const sizes = product?.variants?.find(v => v.type === 'size')?.values || [];
                                                                             const availableSizes = sizes.filter(size => getSizeStock(product, size) > 0);
                                                                             return availableSizes.length > 0
