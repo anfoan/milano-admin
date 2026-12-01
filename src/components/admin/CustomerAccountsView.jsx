@@ -1,7 +1,76 @@
-import React from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { collection, deleteDoc, doc, onSnapshot, setDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { KeyRound, Pencil, Save, UserRound, X } from 'lucide-react';
+import { db } from '../../lib/firebase';
 
-const CustomerAccountsView = () => (
-    <section className="min-h-[60vh] rounded-[28px] bg-white dark:bg-[#1c1c1e]" aria-label="حسابات العملاء" />
-);
+const normalizePhone = value => String(value || '')
+    .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+    .replace(/[^0-9]/g, '')
+    .replace(/^00967|^967/, '');
+const walletIdForPhone = phone => `phone-${normalizePhone(phone)}`;
+const isValidPassword = value => /^[0-9]{4,6}$/.test(String(value || ''));
+const hashPassword = async password => {
+    const bytes = new TextEncoder().encode(`milano-wallet-v1:${password}`);
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+};
+
+const CustomerAccountsView = () => {
+    const [wallets, setWallets] = useState([]);
+    const [credentials, setCredentials] = useState([]);
+    const [editing, setEditing] = useState(null);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        const stopWallets = onSnapshot(collection(db, 'customer_wallets'), snapshot => setWallets(snapshot.docs.map(item => ({ id: item.id, ...item.data() }))));
+        const stopCredentials = onSnapshot(collection(db, 'wallet_customer_credentials'), snapshot => setCredentials(snapshot.docs.map(item => ({ id: item.id, ...item.data() }))));
+        return () => { stopWallets(); stopCredentials(); };
+    }, []);
+
+    const credentialMap = useMemo(() => new Map(credentials.map(item => [item.walletId || item.id, item])), [credentials]);
+    const customers = useMemo(() => wallets.filter(wallet => normalizePhone(wallet.phone).length >= 7).sort((a, b) => String(a.phone || '').localeCompare(String(b.phone || ''))), [wallets]);
+    const closeEditor = () => { setEditing(null); setError(''); };
+    const openEdit = wallet => setEditing({ wallet, phone: normalizePhone(wallet.phone), password: credentialMap.get(wallet.walletId || wallet.id)?.password || '' });
+
+    const saveCustomer = async event => {
+        event.preventDefault();
+        if (!editing) return;
+        const phone = normalizePhone(editing.phone);
+        const password = String(editing.password || '');
+        if (phone.length < 7) { setError('أدخل رقم هاتف صحيح للعميل.'); return; }
+        if (!isValidPassword(password)) { setError('كلمة المرور يجب أن تكون من 4 إلى 6 أرقام إنجليزية.'); return; }
+        setSaving(true); setError('');
+        const sourceId = editing.wallet.id;
+        const nextId = walletIdForPhone(phone);
+        try {
+            const passwordPatch = { pinHash: await hashPassword(password), pinConfigured: true };
+            if (sourceId === nextId) {
+                await updateDoc(doc(db, 'customer_wallets', sourceId), { phone, ...passwordPatch, updatedAt: serverTimestamp() });
+            } else {
+                if (wallets.some(item => item.id === nextId)) throw new Error('PHONE_ALREADY_REGISTERED');
+                const walletData = { ...editing.wallet, walletId: nextId, phone, ...passwordPatch, updatedAt: serverTimestamp() };
+                delete walletData.id;
+                await setDoc(doc(db, 'customer_wallets', nextId), walletData);
+                await deleteDoc(doc(db, 'customer_wallets', sourceId));
+            }
+            await setDoc(doc(db, 'wallet_customer_credentials', nextId), { walletId: nextId, phone, password, updatedAt: serverTimestamp() }, { merge: true });
+            if (sourceId !== nextId) await deleteDoc(doc(db, 'wallet_customer_credentials', sourceId));
+            closeEditor();
+        } catch (saveError) {
+            console.error('Customer account save failed:', saveError);
+            setError(saveError?.message === 'PHONE_ALREADY_REGISTERED' ? 'رقم الهاتف هذا مسجل مسبقًا.' : 'تعذّر حفظ بيانات العميل. حاول مرة أخرى.');
+        } finally { setSaving(false); }
+    };
+
+    return <section dir="rtl" className="space-y-4">
+        <header className="flex items-center gap-3 rounded-[18px] bg-blue-600 px-5 py-4 text-white shadow-lg shadow-blue-600/15"><div className="rounded-xl bg-white/15 p-2.5"><UserRound size={24} /></div><h1 className="text-base font-black">إدارة حسابات العملاء</h1></header>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {customers.map((wallet, index) => { const credential = credentialMap.get(wallet.walletId || wallet.id); return <article key={wallet.id} className="rounded-[16px] border border-slate-200 bg-slate-50/80 p-3 shadow-sm dark:border-white/10 dark:bg-white/[0.035]"><div className="mb-2 flex justify-start"><span dir="ltr" className="inline-flex min-w-6 items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-black text-blue-700 dark:border-blue-400/30 dark:bg-blue-400/10 dark:text-blue-200">{customers.length - index}</span></div><div className="flex items-start justify-between gap-3"><button type="button" onClick={() => openEdit(wallet)} title="تعديل بيانات العميل" className="rounded-lg border border-blue-200 bg-blue-50 p-2 text-blue-600 transition hover:bg-blue-100 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300"><Pencil size={14} /></button><div className="min-w-0 flex-1 space-y-2"><div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2"><span className="text-[10px] font-black text-slate-500 dark:text-slate-300">رقم الهاتف:</span><span dir="ltr" className="text-right font-mono text-[12px] font-black text-slate-800 dark:text-white">{normalizePhone(wallet.phone)}</span><span className="text-[10px] font-black text-slate-500 dark:text-slate-300">كلمة المرور:</span><span dir="ltr" className="w-fit justify-self-start rounded-md border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-left font-mono text-[9px] font-black text-amber-700 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-100">{credential?.password || '---'}</span></div></div></div></article>; })}
+            {customers.length === 0 && <div className="col-span-full rounded-xl border border-dashed border-blue-200 py-10 text-center text-[11px] font-bold text-slate-400 dark:border-blue-400/20">لا توجد حسابات عملاء حاليًا.</div>}
+        </div>
+        {editing && <div className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/65 p-4 backdrop-blur-sm"><form dir="rtl" onSubmit={saveCustomer} className="w-full max-w-[420px] overflow-hidden rounded-[22px] bg-white shadow-2xl dark:bg-[#1a1d23]"><header dir="ltr" className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-white/10"><button type="button" onClick={closeEditor} className="text-slate-400 transition hover:text-rose-500"><X size={19} /></button><div dir="rtl" className="flex items-center gap-2"><div className="rounded-lg border border-blue-200 bg-blue-50 p-1.5 text-blue-600 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300"><Pencil size={15} /></div><h2 className="text-sm font-black">تعديل بيانات العميل</h2></div></header><div className="space-y-4 px-5 py-4"><label className="block"><span className="mb-1.5 block text-right text-[10px] font-black text-slate-600 dark:text-slate-300">رقم الهاتف <b className="text-rose-500">*</b></span><input dir="ltr" required inputMode="tel" value={editing.phone} onChange={event => setEditing(current => ({ ...current, phone: event.target.value.replace(/[^0-9]/g, '').slice(0, 15) }))} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center font-mono text-sm font-black outline-none focus:border-blue-500 dark:border-white/10 dark:bg-white/5" /></label><label className="block"><span className="mb-1.5 block text-right text-[10px] font-black text-slate-600 dark:text-slate-300">كلمة المرور <b className="text-rose-500">*</b></span><div className="relative"><KeyRound size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-amber-500" /><input dir="ltr" required inputMode="numeric" value={editing.password} onChange={event => setEditing(current => ({ ...current, password: event.target.value.replace(/[^0-9]/g, '').slice(0, 6) }))} className="w-full rounded-xl border border-amber-200 bg-amber-50 py-2.5 pl-3 pr-9 text-center font-mono text-sm font-black outline-none focus:border-amber-500 dark:border-amber-400/25 dark:bg-amber-400/10" /></div></label>{error && <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-center text-[10px] font-black text-rose-700 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-200">{error}</p>}</div><footer className="flex items-center gap-4 border-t border-slate-100 px-5 py-3 dark:border-white/10"><button disabled={saving} className="inline-flex items-center gap-1 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-lg shadow-blue-600/20 disabled:opacity-60"><Save size={15} />{saving ? 'جاري الحفظ...' : 'حفظ البيانات'}</button><button type="button" onClick={closeEditor} className="text-xs font-black text-slate-500">إلغاء</button></footer></form></div>}
+    </section>;
+};
 
 export default CustomerAccountsView;
