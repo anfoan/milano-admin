@@ -9,7 +9,8 @@ export async function onRequestPost({ request, env }) {
   const firstImage = firstItem?.image || firstItem?.imageUrl || firstItem?.productImage || '';
   const currencyCode = String(order.currency || 'YER').trim().toUpperCase();
   const currencyLabel = { YER: 'ريال يمني', SAR: 'ريال سعودي', USD: 'دولار أمريكي' }[currencyCode] || currencyCode;
-  const total = order.total == null || order.total === '' ? NaN : Number(order.total);
+  const totalValue = order.amountDueAfterWallet ?? order.total;
+  const total = totalValue == null || totalValue === '' ? NaN : Number(totalValue);
   // Storefront totals stay in YER; POS/external totals already use the invoice currency.
   const isStorefront = !order.isPOS && !order.isExternal && order.source !== 'pos' && order.source !== 'external';
   const invoiceTotal = isStorefront && currencyCode === 'SAR' ? total / 140 : total;

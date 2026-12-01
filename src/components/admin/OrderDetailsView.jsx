@@ -1322,6 +1322,12 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                         <span className="font-mono">{order.couponCode || txt.val_not_avail}</span>
                                     )}
                                 </div>
+                                {!isEditing && Number(order.walletApplied || 0) > 0 && (
+                                    <div className="flex justify-between w-full text-sm font-bold text-red-500 items-center">
+                                        <span>{lang === 'ar' ? 'خصم المحفظة' : 'Wallet discount'}</span>
+                                        <span>- {formatPrice(order.walletApplied, generalSettings?.currency || 'YER')}</span>
+                                    </div>
+                                )}
                                 <div className="flex justify-between w-full text-sm font-bold text-gray-500 items-center">
                                     <span>{txt.delivery_fee}</span>
                                     {isEditing ? (
@@ -1343,7 +1349,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                 <div className="flex justify-between w-full text-base md:text-lg font-black text-gray-800 whitespace-nowrap items-center">
                                     <span>{txt.invoice_total}</span>
                                     <span className="text-blue-600 font-bold text-lg md:text-xl">
-                                        {formatPrice(isEditing ? editOrder.total : (order.total || ((Number(order.subTotal || 0) + Number(order.deliveryCost || 0)) - Number(order.discount || 0))), generalSettings?.currency || 'YER')}
+                                        {formatPrice(isEditing ? editOrder.total : (order.amountDueAfterWallet ?? order.total ?? ((Number(order.subTotal || 0) + Number(order.deliveryCost || 0)) - Number(order.discount || 0))), generalSettings?.currency || 'YER')}
                                     </span>
                                 </div>
                             </div>

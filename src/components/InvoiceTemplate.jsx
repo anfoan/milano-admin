@@ -86,6 +86,8 @@ const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, genera
                     </style>
                     {orders.map((order) => {
                         const invoiceCurrency = order.currency || currency || 'YER';
+                        const walletDiscount = Math.max(0, Number(order.walletApplied || 0));
+                        const invoiceTotal = Math.max(0, Number(order.amountDueAfterWallet ?? order.total ?? 0));
                         return (
                         <div key={order.id} className="print-page invoice-preview-page flex flex-col bg-white shadow-xl mb-4 px-4 py-4 sm:px-8 sm:py-6 print:shadow-none print:mb-0 rounded-[24px] print:rounded-none" dir="rtl"
                             style={{ width: previewWidth, maxWidth: previewWidth, minHeight: 0, height: 'auto', margin: '0 auto', fontFamily: "'Cairo', sans-serif" }}>
@@ -256,6 +258,12 @@ const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, genera
                                                 })()}
                                             </span>
                                         </div>
+                                        {walletDiscount > 0 && (
+                                            <div className={`flex justify-between items-center text-red-500 text-sm font-bold`}>
+                                                <span>{lang === 'ar' ? 'خصم المحفظة:' : 'Wallet discount:'}</span>
+                                                <span>- {formatPrice(walletDiscount, invoiceCurrency)}</span>
+                                            </div>
+                                        )}
                                         <div className={`flex justify-between items-center text-gray-600 text-sm font-bold`}>
                                             <span>{lang === 'ar' ? 'رسوم التوصيل:' : 'Delivery:'}</span>
                                             <span className="text-gray-800">
@@ -266,7 +274,7 @@ const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, genera
                                         <div className={`flex justify-between items-center`}>
                                             <span className="text-lg font-black text-[#111317]">{lang === 'ar' ? 'الإجمالي:' : 'Total:'}</span>
                                             <span className="text-xl font-black text-[#111317]">
-                                                {formatPrice(order.total || 0, invoiceCurrency)}
+                                                {formatPrice(invoiceTotal, invoiceCurrency)}
                                             </span>
                                         </div>
                                     </div>
