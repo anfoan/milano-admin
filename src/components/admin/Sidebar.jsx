@@ -5,7 +5,7 @@ import {
     LayoutDashboard, Box, ShoppingCart, ShoppingBasket, ClipboardList, Plus, Percent,
     UserX, MessagesSquare, Settings, CreditCard,
     Palette, Truck, Briefcase, Users,
-    PhoneCall, LogOut, ChevronDown, Star, ShoppingBag, Tag, Receipt, BarChart3, Wallet, Store
+    PhoneCall, LogOut, ChevronDown, Star, ShoppingBag, Tag, Receipt, BarChart3, Wallet, Store, UserRound
 } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, toggleLang, unreadCount = 0, newOrdersCount = 0, restrictedTabs = null, businessName = '' }) => {
@@ -39,6 +39,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             orders_list: 'قائمة الطلبات',
             expenses: 'المصروفات والسندات',
             financial_reports: 'التقارير المالية',
+            customer_accounts: 'حسابات العملاء',
             wallet: 'المحفظة',
             merchant_stores: 'متاجر البائعين'
         },
@@ -69,6 +70,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             orders_list: 'All Orders',
             expenses: 'Expenses & Bonds',
             financial_reports: 'Financial Reports',
+            customer_accounts: 'Customer Accounts',
             wallet: 'Wallet',
             merchant_stores: 'Seller Stores'
         }
@@ -112,6 +114,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
                 { id: 'manual-order', name: txt.manual_order, icon: <Plus size={16} strokeWidth={2.4} /> }
             ]
         },
+        { id: 'customer-accounts', name: txt.customer_accounts, icon: <UserRound size={20} /> },
         { id: 'wallet', name: txt.wallet, icon: <Wallet size={20} /> },
         {
             id: 'discount',

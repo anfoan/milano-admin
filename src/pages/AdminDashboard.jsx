@@ -21,6 +21,7 @@ const ExpensesView = lazy(() => import('../components/admin/ExpensesView'));
 const PurchasesView = lazy(() => import('../components/admin/PurchasesView'));
 const FinancialReportsView = lazy(() => import('../components/admin/FinancialReportsView'));
 const WalletView = lazy(() => import('../components/admin/WalletView'));
+const CustomerAccountsView = lazy(() => import('../components/admin/CustomerAccountsView'));
 const InboxView = lazy(() => import('../components/admin/InboxView'));
 const AdminChatView = lazy(() => import('../components/admin/AdminChatView'));
 const OrderDetailsView = lazy(() => import('../components/admin/OrderDetailsView'));
@@ -52,6 +53,7 @@ const preloadAdminSections = [
     () => import('../components/admin/PurchasesView'),
     () => import('../components/admin/FinancialReportsView'),
     () => import('../components/admin/WalletView'),
+    () => import('../components/admin/CustomerAccountsView'),
     () => import('../components/admin/InboxView'),
     () => import('../components/admin/AdminChatView'),
     () => import('../components/admin/OrderDetailsView'),
@@ -442,6 +444,8 @@ const AdminDashboard = () => {
                 return <FinancialReportsView lang={lang} generalSettings={generalSettings} onNavigate={handleTabChange} onViewOrder={handleViewOrder} />;
             case 'wallet':
                 return <WalletView lang={lang} generalSettings={generalSettings} />;
+            case 'customer-accounts':
+                return <CustomerAccountsView />;
             case 'merchant-stores':
                 return <MerchantStoresView lang={lang} />;
             case 'product-list':
