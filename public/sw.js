@@ -19,7 +19,6 @@ self.addEventListener('push', (event) => {
     event.waitUntil(self.registration.showNotification(notificationTitle, {
         body: notificationBody,
         icon: data.icon || '/admin-icon-192.png',
-        image: data.image || undefined,
         badge: data.badge || '/admin-icon-192.png',
         tag: data.tag || `milano-${data.orderId || data.productId || data.messageId || Date.now()}`,
         renotify: true,
