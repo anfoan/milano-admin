@@ -11,8 +11,14 @@ export async function onRequestPost({ request, env }) {
   const firstImage = imageItem?.image || imageItem?.imageUrl || imageItem?.productImage || order?.productImage || order?.image || '';
   const baseProductName = firstItem?.title || firstItem?.name || firstItem?.productName || order?.productName || 'منتج';
   const productSize = firstItem?.selectedSize || firstItem?.size || firstItem?.sizeValue || firstItem?.variant?.size || '';
-  const sizeAlreadyInName = productSize && baseProductName.includes(`مقاس ${productSize}`);
-  const productName = productSize && !sizeAlreadyInName ? `${baseProductName} : مقاس ${productSize}` : baseProductName;
+  const normalizedProductName = String(baseProductName).trim();
+  const sizeAlreadyInName = productSize && normalizedProductName.includes(`مقاس ${productSize}`);
+  const sizeLabelAlreadyInName = /مقاس\s*:?\s*$/u.test(normalizedProductName);
+  const productName = !productSize || sizeAlreadyInName
+    ? normalizedProductName
+    : sizeLabelAlreadyInName
+      ? `${normalizedProductName} ${productSize}`
+      : `${normalizedProductName} : مقاس ${productSize}`;
   const currencyCode = String(order.currency || 'YER').trim().toUpperCase();
   const currencyLabel = { YER: 'ريال يمني', SAR: 'ريال سعودي', USD: 'دولار أمريكي' }[currencyCode] || currencyCode;
   const totalValue = order.amountDueAfterWallet ?? order.total;
