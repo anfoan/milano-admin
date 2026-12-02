@@ -265,7 +265,7 @@ const AdminNotifications = ({ lang: propLang }) => {
             title: "إشعارات",
             mark_read: "وضع الكل كمقروءة",
             no_notifs: "لا توجد إشعارات جديدة",
-            new_order: "تلقيت طلب جديد بقيمة",
+            new_order: "طلب جديد بقيمة :",
             moments: "منذ لحظات",
             minute: "دقيقة",
             hour: "ساعة",
@@ -290,6 +290,13 @@ const AdminNotifications = ({ lang: propLang }) => {
     const getOrderProductName = (order) => {
         const item = getOrderItems(order)[0];
         return item?.title || item?.name || item?.productName || order?.productName || (lang === 'ar' ? 'منتج' : 'Product');
+    };
+    const getOrderProductLabel = (order) => {
+        const item = getOrderItems(order)[0];
+        const productName = getOrderProductName(order);
+        const size = item?.selectedSize || item?.size || item?.variant?.size || order?.size || '';
+        if (!size) return productName;
+        return `${productName} : ${lang === 'ar' ? 'مقاس' : 'Size'} ${size}`;
     };
     const isUnreadOrder = (order) => order?.type === 'order' && ((order.status === 'new' && !order.adminViewed) || ((order.isPOS === true || order.isExternal === true) && order.adminViewed === false));
 
@@ -427,8 +434,8 @@ const AdminNotifications = ({ lang: propLang }) => {
                                             <div className="flex-1 min-w-0">
                                                 {item.type === 'order' ? (
                                                     <div className="mb-1 text-sm font-bold leading-6 text-gray-800 dark:text-white">
-                                                        <p className="break-words font-black">{getOrderProductName(item)}</p>
                                                         <p className="break-words">{txt.new_order} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span></p>
+                                                        <p className="break-words font-black">{getOrderProductLabel(item)}</p>
                                                     </div>
                                                 ) : (
                                                     <p className="text-sm font-bold text-gray-800 dark:text-white mb-1">
