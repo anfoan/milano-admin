@@ -285,7 +285,12 @@ const AdminNotifications = ({ lang: propLang }) => {
         }
     };
     const txt = t[lang];
-    const getOrderImage = (order) => order?.cartItems?.[0]?.image || order?.items?.[0]?.image || order?.productImage || '';
+    const getOrderItems = (order) => Array.isArray(order?.cartItems) ? order.cartItems : (Array.isArray(order?.items) ? order.items : []);
+    const getOrderImage = (order) => getOrderItems(order).find(item => item?.image || item?.imageUrl || item?.productImage)?.image || getOrderItems(order).find(item => item?.imageUrl || item?.productImage)?.imageUrl || getOrderItems(order).find(item => item?.productImage)?.productImage || order?.productImage || '';
+    const getOrderProductName = (order) => {
+        const item = getOrderItems(order)[0];
+        return item?.title || item?.name || item?.productName || order?.productName || (lang === 'ar' ? 'منتج' : 'Product');
+    };
     const isUnreadOrder = (order) => order?.type === 'order' && ((order.status === 'new' && !order.adminViewed) || ((order.isPOS === true || order.isExternal === true) && order.adminViewed === false));
 
     // Helper to format time "2 days ago" etc
@@ -337,11 +342,14 @@ const AdminNotifications = ({ lang: propLang }) => {
                                 <h4 className="font-black text-gray-900 dark:text-white text-sm">
                                     {activeToast.type === 'order' ? (lang === 'ar' ? 'طلب جديد وصل! 🎉' : 'New Order! 🎉') : (lang === 'ar' ? 'رسالة جديدة ✉️' : 'New Message ✉️')}
                                 </h4>
-                                <p className="text-xs text-gray-500 truncate">
-                                    {activeToast.type === 'order' ? 
-                                        `${formatOrderNotificationAmount(activeToast)} - ${activeToast.formData?.name || (lang === 'ar' ? 'زائر' : 'Guest')}` :
-                                        `${activeToast.name}: ${activeToast.message?.substring(0, 30)}...`}
-                                </p>
+                                {activeToast.type === 'order' ? (
+                                    <div className="text-xs text-gray-500">
+                                        <p className="truncate font-black text-gray-700 dark:text-gray-200">{getOrderProductName(activeToast)}</p>
+                                        <p className="truncate">{formatOrderNotificationAmount(activeToast)} - {activeToast.formData?.name || (lang === 'ar' ? 'زائر' : 'Guest')}</p>
+                                    </div>
+                                ) : (
+                                    <p className="text-xs text-gray-500 truncate">{activeToast.name}: {activeToast.message?.substring(0, 30)}...</p>
+                                )}
                             </div>
                             <button 
                                 onClick={(e) => { e.stopPropagation(); setActiveToast(null); }}
@@ -418,9 +426,10 @@ const AdminNotifications = ({ lang: propLang }) => {
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 {item.type === 'order' ? (
-                                                    <p className="mb-1 break-words text-sm font-bold leading-6 text-gray-800 dark:text-white">
-                                                        {txt.new_order} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span>
-                                                    </p>
+                                                    <div className="mb-1 text-sm font-bold leading-6 text-gray-800 dark:text-white">
+                                                        <p className="break-words font-black">{getOrderProductName(item)}</p>
+                                                        <p className="break-words">{txt.new_order} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span></p>
+                                                    </div>
                                                 ) : (
                                                     <p className="text-sm font-bold text-gray-800 dark:text-white mb-1">
                                                         رسالة جديدة من: <span className="text-blue-600">{item.name}</span>
