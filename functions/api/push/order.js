@@ -11,7 +11,8 @@ export async function onRequestPost({ request, env }) {
   const firstImage = imageItem?.image || imageItem?.imageUrl || imageItem?.productImage || order?.productImage || order?.image || '';
   const baseProductName = firstItem?.title || firstItem?.name || firstItem?.productName || order?.productName || 'منتج';
   const productSize = firstItem?.selectedSize || firstItem?.size || firstItem?.sizeValue || firstItem?.variant?.size || '';
-  const productName = productSize ? `${baseProductName} : مقاس ${productSize}` : baseProductName;
+  const sizeAlreadyInName = productSize && baseProductName.includes(`مقاس ${productSize}`);
+  const productName = productSize && !sizeAlreadyInName ? `${baseProductName} : مقاس ${productSize}` : baseProductName;
   const currencyCode = String(order.currency || 'YER').trim().toUpperCase();
   const currencyLabel = { YER: 'ريال يمني', SAR: 'ريال سعودي', USD: 'دولار أمريكي' }[currencyCode] || currencyCode;
   const totalValue = order.amountDueAfterWallet ?? order.total;
