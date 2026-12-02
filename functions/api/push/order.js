@@ -22,10 +22,11 @@ export async function onRequestPost({ request, env }) {
   const invoiceTotal = isStorefront && currencyCode === 'SAR' ? total / 140 : total;
   const amount = Number.isFinite(invoiceTotal) ? `${Math.round(invoiceTotal).toLocaleString('en-US')} ${currencyLabel}` : 'غير متوفر';
   try {
+    const customerLine = `${order.formData?.name || 'عميل'} — ${order.orderId || order.id || ''}`;
     const result = await sendToSubscriptions({
       type: 'new-order',
-      title: order.isPOS ? 'طلب جديد من نقطة البيع 🛍️' : order.isExternal || order.source === 'external' ? 'طلب جديد خارجي 🛍️' : 'طلب جديد من المتجر 🛍️',
-      body: `${order.formData?.name || 'عميل'} — ${order.orderId || order.id || ''}\n${productName}\nمبلغ الطلب : ${amount}`,
+      title: customerLine,
+      body: `${productName}\nمبلغ الطلب : ${amount}`,
       orderId: order.orderId || order.id || '',
       image: firstImage,
       icon: firstImage || '/admin-icon-192.png',
