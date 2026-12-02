@@ -16,8 +16,9 @@ self.addEventListener('push', (event) => {
     try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data?.text?.() || '' }; }
     const notificationTitle = data.title || 'إشعار جديد من ميلانو';
     const notificationBody = data.body || 'وصل طلب جديد إلى لوحة التحكم.';
-    event.waitUntil(self.registration.showNotification(notificationTitle, {
-        body: notificationBody,
+    // Keep the app attribution above the content, as in the previous notification layout.
+    event.waitUntil(self.registration.showNotification('\u200B', {
+        body: `${notificationTitle}\n${notificationBody}`,
         icon: data.icon || '/admin-icon-192.png',
         badge: data.badge || '/admin-icon-192.png',
         tag: data.tag || `milano-${data.orderId || data.productId || data.messageId || Date.now()}`,

@@ -12,13 +12,21 @@ export async function onRequestPost({ request, env }) {
   const baseProductName = firstItem?.title || firstItem?.name || firstItem?.productName || order?.productName || 'منتج';
   const productSize = firstItem?.selectedSize || firstItem?.size || firstItem?.sizeValue || firstItem?.variant?.size || '';
   const normalizedProductName = String(baseProductName).trim();
-  const sizeAlreadyInName = productSize && normalizedProductName.includes(`مقاس ${productSize}`);
-  const sizeLabelAlreadyInName = /مقاس\s*:?\s*$/u.test(normalizedProductName);
-  const productName = !productSize || sizeAlreadyInName
-    ? normalizedProductName
-    : sizeLabelAlreadyInName
-      ? `${normalizedProductName} ${productSize}`
-      : `${normalizedProductName} : مقاس ${productSize}`;
+  const sizeForNotification = String(productSize).trim()
+    .replace(/^(?:مقاس(?:\s*[:：]\s*|\s+|$))+/u, '').trim();
+  let productName = normalizedProductName;
+  if (sizeForNotification) {
+    const escapedSize = sizeForNotification.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const existingSize = new RegExp(`(?:مقاس(?:\\s*[:：]\\s*|\\s+))+${escapedSize}(?=$|[\\s:：،,؛;.!?()\\[\\]])`, 'u');
+    const trailingSizeLabel = /(?:مقاس\s*[:：]?\s*)+$/u;
+    if (existingSize.test(normalizedProductName)) {
+      productName = normalizedProductName.replace(existingSize, () => `مقاس ${sizeForNotification}`);
+    } else if (trailingSizeLabel.test(normalizedProductName)) {
+      productName = normalizedProductName.replace(trailingSizeLabel, () => `مقاس ${sizeForNotification}`);
+    } else {
+      productName = `${normalizedProductName} : مقاس ${sizeForNotification}`;
+    }
+  }
   const currencyCode = String(order.currency || 'YER').trim().toUpperCase();
   const currencyLabel = { YER: 'ريال يمني', SAR: 'ريال سعودي', USD: 'دولار أمريكي' }[currencyCode] || currencyCode;
   const totalValue = order.amountDueAfterWallet ?? order.total;
