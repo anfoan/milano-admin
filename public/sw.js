@@ -17,6 +17,7 @@ self.addEventListener('push', (event) => {
     const notificationTitle = data.title || 'إشعار جديد من ميلانو';
     const notificationBody = data.body || 'وصل طلب جديد إلى لوحة التحكم.';
     event.waitUntil(self.registration.showNotification(notificationTitle, {
+        body: notificationBody,
         icon: data.icon || '/admin-icon-192.png',
         image: data.image || undefined,
         badge: data.badge || '/admin-icon-192.png',
