@@ -265,7 +265,11 @@ const AdminNotifications = ({ lang: propLang }) => {
             title: "إشعارات",
             mark_read: "وضع الكل كمقروءة",
             no_notifs: "لا توجد إشعارات جديدة",
-            new_order: "طلب جديد بقيمة :",
+            new_order: "طلب جديد",
+            pos_order: "طلب جديد من نقطة البيع 🛍️",
+            store_order: "طلب جديد من المتجر 🛍️",
+            external_order: "طلب جديد خارجي 🛍️",
+            order_amount: "مبلغ الطلب :",
             moments: "منذ لحظات",
             minute: "دقيقة",
             hour: "ساعة",
@@ -276,7 +280,11 @@ const AdminNotifications = ({ lang: propLang }) => {
             title: "Notifications",
             mark_read: "Mark all as read",
             no_notifs: "No new notifications",
-            new_order: "New order received: ",
+            new_order: "New order",
+            pos_order: "New POS order 🛍️",
+            store_order: "New store order 🛍️",
+            external_order: "New external order 🛍️",
+            order_amount: "Order amount:",
             moments: "Just now",
             minute: "m",
             hour: "h",
@@ -297,6 +305,11 @@ const AdminNotifications = ({ lang: propLang }) => {
         const size = item?.selectedSize || item?.size || item?.variant?.size || order?.size || '';
         if (!size) return productName;
         return `${productName} : ${lang === 'ar' ? 'مقاس' : 'Size'} ${size}`;
+    };
+    const getOrderSourceLabel = (order) => {
+        if (order?.isExternal === true || order?.source === 'external') return txt.external_order;
+        if (order?.isPOS === true || order?.source === 'pos') return txt.pos_order;
+        return txt.store_order;
     };
     const isUnreadOrder = (order) => order?.type === 'order' && ((order.status === 'new' && !order.adminViewed) || ((order.isPOS === true || order.isExternal === true) && order.adminViewed === false));
 
@@ -434,8 +447,9 @@ const AdminNotifications = ({ lang: propLang }) => {
                                             <div className="flex-1 min-w-0">
                                                 {item.type === 'order' ? (
                                                     <div className="mb-1 text-sm font-bold leading-6 text-gray-800 dark:text-white">
-                                                        <p className="break-words">{txt.new_order} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span></p>
+                                                        <p className="break-words font-black">{getOrderSourceLabel(item)}</p>
                                                         <p className="break-words font-black">{getOrderProductLabel(item)}</p>
+                                                        <p className="break-words">{txt.order_amount} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span></p>
                                                     </div>
                                                 ) : (
                                                     <p className="text-sm font-bold text-gray-800 dark:text-white mb-1">
