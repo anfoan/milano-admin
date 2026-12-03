@@ -18,7 +18,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import InvoiceTemplate from '../InvoiceTemplate';
 import DraggableScrollContainer from '../DraggableScrollContainer';
-import { syncWalletRewardForOrderStatus } from '../../lib/walletRewards';
+import { reverseWalletRewardForOrder, syncWalletRewardForOrderStatus } from '../../lib/walletRewards';
 import { syncOrderInventoryForStatus } from '../../lib/orderInventorySync';
 import { getCanonicalSizeStocks, getSizeStock, getSizeStocksTotal, resolveSizeKey, toStockNumber } from '../../lib/stockUtils';
 import { getNextInvoiceNumber } from '../../lib/invoiceNumber';
@@ -839,6 +839,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             // Restore completed product and size quantities before deletion.
             // The inventory transaction safely no-ops when nothing was committed.
             await syncOrderInventoryForStatus(receipt.id, 'cancelled');
+            await reverseWalletRewardForOrder(receipt.id);
             await deleteDoc(doc(db, "orders", receipt.id));
             alert(isRTL ? "تم حذف الإيصال بنجاح" : "Receipt deleted successfully");
         } catch (err) {

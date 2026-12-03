@@ -4,10 +4,10 @@ import {
     AlertCircle, Phone, MapPin, User, Mail, Calendar, CreditCard,
     Copy, ExternalLink, Plus, ShoppingBag, MessageCircle, Pencil, Save, X, Trash2, Search
 } from 'lucide-react';
-import { doc, updateDoc, collection, onSnapshot } from 'firebase/firestore';
+import { doc, collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { syncWalletRewardForOrderStatus } from '../../lib/walletRewards';
-import { syncOrderInventoryForStatus } from '../../lib/orderInventorySync';
+import { syncOrderInventoryForStatus, updateOrderWithInventoryReconciliation } from '../../lib/orderInventorySync';
 import { syncCustomerOrderHistoryById } from '../../lib/customerOrderHistory';
 import ImageWithFallback from '../ImageWithFallback';
 import { getLocalizedCurrency } from '../../lib/currencyUtils';
@@ -509,7 +509,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                 date: editOrder.date || order.date,
                 updatedAt: new Date()
             };
-            await updateDoc(doc(db, "orders", order.id), updates);
+            await updateOrderWithInventoryReconciliation(order.id, updates.cartItems, updates);
             // If the phone was just recorded on a completed invoice, reconcile its reward now.
             await syncWalletRewardForOrderStatus(order.id, order.status);
             await syncCustomerOrderHistoryById(order.id);
