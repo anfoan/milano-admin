@@ -664,7 +664,7 @@ const AdminDashboard = () => {
                 </header>
 
                 {/* View Content (Scrollable) */}
-                <main className="flex-1 min-w-0 overflow-y-auto pt-3 px-3 sm:px-4 lg:pt-4 lg:px-8 xl:px-10 relative">
+                <main className={`flex-1 min-w-0 overflow-y-auto px-3 sm:px-4 lg:px-8 xl:px-10 relative ${activeTab === 'wallet' ? 'pt-0' : 'pt-3 lg:pt-4'}`}>
                     <Suspense fallback={<div className="flex min-h-[260px] items-center justify-center rounded-[28px] bg-white/80 text-sm font-black text-slate-400 shadow-sm dark:bg-white/5">جاري تحميل القسم...</div>}>
                         {visitedTabs.map(tab => (
                             <div key={tab} className={tab === activeTab ? 'block' : 'hidden'} aria-hidden={tab !== activeTab}>
