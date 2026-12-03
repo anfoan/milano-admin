@@ -402,7 +402,7 @@ const ManualOrderView = ({ lang = 'ar', generalSettings }) => {
             const deliveryCost = convertPrice(deliveryCostInYER, orderCurrency);
             const convertedDiscount = convertPrice(discount, orderCurrency);
             const total = convertPrice(totalInYER, orderCurrency);
-            const orderId = await getNextInvoiceNumber(db);
+            const orderId = await getNextInvoiceNumber(db, 'external');
 
             const orderData = {
                 orderId,

@@ -627,7 +627,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         try {
             const subtotal = calculateSubtotal();
             const total = calculateTotal();
-            const orderId = await getNextInvoiceNumber(db);
+            const orderId = await getNextInvoiceNumber(db, 'pos');
 
             const orderData = {
                 orderId,
