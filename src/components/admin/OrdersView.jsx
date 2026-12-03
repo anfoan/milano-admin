@@ -74,6 +74,7 @@ const OrdersView = ({ onViewOrder, lang = 'ar', generalSettings, searchQuery, se
         ar: {
             search_placeholder: 'ابحث عن رقم الطلب، الاسم، أو الهاتف...',
             invoice_pdf: 'تقرير قائمة الطلبات',
+            invoice_count: 'فاتورة',
             export_excel: 'تصدير Excel',
             stat_all: 'الكل',
             stat_new: 'طلبات جديدة',
@@ -146,6 +147,7 @@ const OrdersView = ({ onViewOrder, lang = 'ar', generalSettings, searchQuery, se
         en: {
             search_placeholder: 'Search Order ID, Name, or Phone...',
             invoice_pdf: 'Order list report',
+            invoice_count: 'invoices',
             export_excel: 'Export Excel',
             stat_all: 'All',
             stat_new: 'New Orders',
@@ -1270,6 +1272,12 @@ printWindow.onload = () => printWindow.print();
                     />
                 </div>
                 <div className="flex w-full gap-2 md:w-auto">
+                    <div
+                        className="flex flex-1 items-center justify-center rounded-xl border border-blue-300/70 bg-blue-100/70 px-4 py-2.5 font-black text-blue-700 shadow-sm md:flex-none dark:border-blue-400/30 dark:bg-blue-400/15 dark:text-blue-200"
+                        aria-label={`${orders.length} ${txt.invoice_count}`}
+                    >
+                        {orders.length} {txt.invoice_count}
+                    </div>
                     <button
                         onClick={openPDFModal}
                         className="order-last flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 font-bold text-white shadow-lg shadow-red-600/20 transition hover:bg-red-700 md:flex-none"
