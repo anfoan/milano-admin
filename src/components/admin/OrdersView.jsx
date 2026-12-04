@@ -1383,6 +1383,7 @@ printWindow.onload = () => printWindow.print();
                                 <td colSpan="4" className="px-6 py-3 font-black">
                                     <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-6">
                                         <div className="flex items-center gap-1.5 text-green-600">
+                                            <span className="text-[10px] text-gray-400 font-bold whitespace-nowrap">{lang === 'ar' ? 'إجمالي المبيعات:' : 'Total Sales:'}</span>
                                             <span className="text-sm md:text-sm">{totalSales.toLocaleString()}</span>
                                             <span className="text-[10px] md:text-[11px] whitespace-nowrap opacity-80">{currency}</span>
                                         </div>
