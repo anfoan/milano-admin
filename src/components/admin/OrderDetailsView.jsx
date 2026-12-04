@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
     ArrowLeft, Printer, FileText, CheckCircle2, Truck, XCircle,
     AlertCircle, Phone, MapPin, User, Mail, Calendar, CreditCard,
-    Copy, ExternalLink, Plus, ShoppingBag, MessageCircle, Pencil, Save, X, Trash2, Search
+    Copy, ExternalLink, Plus, ShoppingBag, MessageCircle, Save, X, Trash2, Search
 } from 'lucide-react';
 import { doc, collection, onSnapshot } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
@@ -666,7 +666,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                 <div className="flex-1" />
 
                 <div className="flex gap-2">
-                    {isEditing ? (hasEditChanges ? (
+                    {isEditing && hasEditChanges ? (
                         <>
                             <button
                                 onClick={handleSaveChanges}
@@ -687,15 +687,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                 <span>{txt.cancel}</span>
                             </button>
                         </>
-                    ) : null) : (
-                        <button
-                            onClick={() => setIsEditing(true)}
-                            className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-blue-500/20 active:scale-95"
-                        >
-                            <Pencil size={18} />
-                            <span>{txt.edit_order}</span>
-                        </button>
-                    )}
+                    ) : null}
                 </div>
             </div>
 
