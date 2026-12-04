@@ -121,6 +121,10 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
         });
     }, [order]);
 
+    React.useEffect(() => {
+        setIsEditing(initialEditMode);
+    }, [initialEditMode, order?.id]);
+
     // Fetch All Products for Search
     React.useEffect(() => {
         if (!isEditing) return;
