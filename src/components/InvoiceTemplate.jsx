@@ -215,11 +215,11 @@ const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, genera
                                                             .trim()}
                                                     </span>
                                                 </td>
-                                                <td style={{ padding: '8px 4px', verticalAlign: 'middle', whiteSpace: 'normal', overflowWrap: 'anywhere' }} className="text-center text-xs font-bold text-gray-600 border-l border-gray-400 break-words">
+                                                <td style={{ padding: '8px 4px', verticalAlign: 'middle', whiteSpace: 'nowrap' }} className="text-center text-xs font-bold text-gray-600 border-l border-gray-400">
                                                     {hasItemDiscount ? (
                                                         <div className="flex flex-col items-center">
-                                                            <span style={{ textDecoration: 'line-through', opacity: 0.6 }}>{formatPrice(itemPrices.original, itemCurrency)}</span>
-                                                            <span className="font-black text-red-600">{formatPrice(itemPrices.discounted, itemCurrency)}</span>
+                                                            <span className="whitespace-nowrap" style={{ textDecoration: 'line-through', opacity: 0.6 }}>{formatPrice(itemPrices.original, itemCurrency)}</span>
+                                                            <span className="whitespace-nowrap font-black text-red-600">{formatPrice(itemPrices.discounted, itemCurrency)}</span>
                                                         </div>
                                                     ) : (
                                                         <span>{formatPrice(itemPrices.discounted, itemCurrency)}</span>
