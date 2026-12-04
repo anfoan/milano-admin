@@ -16,17 +16,20 @@ import { useCurrency } from '../../context/CurrencyContext';
 
 import InvoiceTemplate from '../InvoiceTemplate';
 
-const getPaymentMethodLabel = (value, lang = 'ar') => {
+const getPaymentMethodLabel = (value, lang = 'ar', paymentSettings = {}) => {
     const method = String(value || '').trim().toLowerCase();
+    const customMethod = (Array.isArray(paymentSettings.custom_methods) ? paymentSettings.custom_methods : [])
+        .find(item => String(item.id || '').toLowerCase() === method);
+    if (customMethod) return customMethod.title || customMethod.name || customMethod.label || String(value);
     if (lang !== 'ar') {
-        return method === 'cod' ? 'Cash on delivery'
+        return method === 'cod' ? (paymentSettings.cod_title || 'Cash on delivery')
             : method === 'whatsapp' ? 'WhatsApp'
                 : method === 'wallet' || method === 'jib' || method === 'jib_wallet' || method === 'card' ? 'Jib Wallet'
                     : method === 'transfer' ? 'Bank transfer'
                         : method === 'cash' || method === 'manual' || !method ? 'Cash' : String(value);
     }
-    return method === 'cod' ? 'الدفع عند الاستلام'
-        : method === 'whatsapp' ? 'واتساب'
+    return method === 'cod' ? (paymentSettings.cod_title || 'الدفع عند الاستلام')
+        : method === 'whatsapp' ? (paymentSettings.whatsapp_label || 'واتساب')
             : method === 'wallet' || method === 'jib' || method === 'jib_wallet' || method === 'card' ? 'محفظة جيب'
                 : method === 'transfer' ? 'تحويل بنكي'
                     : method === 'cash' || method === 'manual' || !method ? 'نقدي / كاش' : String(value);
@@ -231,8 +234,13 @@ const OrdersView = ({ onViewOrder, lang = 'ar', generalSettings, searchQuery, se
     const [printOrder, setPrintOrder] = useState(null);
     const [selectedOrdersIds, setSelectedOrdersIds] = useState([]);
     const [productCostMap, setProductCostMap] = useState({});
+    const [paymentSettings, setPaymentSettings] = useState({ custom_methods: [] });
     const pendingSyncIdsRef = useRef(new Set());
     const customerHistorySyncRef = useRef(new Set());
+
+    useEffect(() => onSnapshot(doc(db, 'settings', 'payments'), snapshot => {
+        if (snapshot.exists()) setPaymentSettings(snapshot.data());
+    }, error => console.error('Payment settings listener:', error)), []);
 
     // Excel/PDF Export State
     const [showExportModal, setShowExportModal] = useState(false);
@@ -320,7 +328,7 @@ printWindow.onload = () => printWindow.print();
             [txt.th_status]: getStatusLabel(o.status),
             [txt.th_date]: o.date || new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB'),
             [txt.th_price]: o.total !== undefined ? o.total : ((o.subTotal || 0) - (o.discount || 0) + (o.deliveryCost || 0)),
-            [txt.th_payment]: getPaymentMethodLabel(o.paymentMethod || o.formData?.paymentMethod, lang)
+            [txt.th_payment]: getPaymentMethodLabel(o.paymentMethod || o.formData?.paymentMethod, lang, paymentSettings)
         }));
 
         // Sheet 2: Products
@@ -458,7 +466,7 @@ printWindow.onload = () => printWindow.print();
                 <td style="padding: 8px; font-weight: bold;">${getOrderProductsLabel(o) || '---'}</td>
                 <td style="padding: 8px;">${o.formData?.name || '---'}</td>
                 <td style="padding: 8px;">${o.formData?.phone || '---'}</td>
-                <td style="padding: 8px; text-align: center;">${getPaymentMethodLabel(o.paymentMethod || o.formData?.paymentMethod, lang)}</td>
+                <td style="padding: 8px; text-align: center;">${getPaymentMethodLabel(o.paymentMethod || o.formData?.paymentMethod, lang, paymentSettings)}</td>
                 <td style="padding: 8px; white-space: nowrap; text-align: center;"><div style="display:flex; flex-direction:column; align-items:center; line-height:1.35;"><span>${reportDateTime.date}</span><span style="font-size:9px; color:#64748b;">${reportDateTime.time}</span></div></td>
                 <td style="padding: 8px; text-align:center;"><span style="display:inline-block; padding:4px 9px; border-radius:999px; font-size:10px; font-weight:700; line-height:1; white-space:nowrap; ${getPrintStatusStyle(o.status)}">${getStatusLabel(o.status)}</span></td>
                 <td style="padding: 8px; text-align: center; font-weight: bold;">${formatPrice(o.total !== undefined ? o.total : ((o.subTotal || 0) - (o.discount || 0) + (o.deliveryCost || 0)), generalSettings?.currency || 'YER')}</td>
@@ -1157,13 +1165,13 @@ printWindow.onload = () => printWindow.print();
             {/* Hidden Printable Component - Wrapped in Ref Div */}
             <div style={{ position: 'fixed', left: '-10000px', top: 0 }}>
                 <div id="printable-invoices">
-                    <InvoiceTemplate orders={ordersToPrint} lang={lang} generalSettings={generalSettings} />
+                    <InvoiceTemplate orders={ordersToPrint} lang={lang} generalSettings={generalSettings} paymentSettings={paymentSettings} />
                 </div>
             </div>
             {printOrder && (
                 <div style={{ position: 'fixed', left: '-10000px', top: 0 }}>
                     <div id="printable-single-invoice">
-                        <InvoiceTemplate orders={[printOrder]} lang={lang} generalSettings={generalSettings} hideHeader={true} />
+                        <InvoiceTemplate orders={[printOrder]} lang={lang} generalSettings={generalSettings} paymentSettings={paymentSettings} hideHeader={true} />
                     </div>
                 </div>
             )}
@@ -1361,7 +1369,7 @@ printWindow.onload = () => printWindow.print();
                                                 <span className="font-mono text-[11px] font-bold text-gray-600" dir="ltr">{order.formData?.phone}</span><Phone size={12} className="text-gray-400" />
                                             </div>
                                         </td>
-                                        <td className="p-1.5 text-center"><div className="flex flex-col items-center justify-center gap-1"><div title={getPaymentMethodLabel(order.paymentMethod || order.formData?.paymentMethod, lang)}><img src="/cash-on-delivery.png" alt="توصيل الطلبات" className="w-10 object-contain" /></div><span className="whitespace-nowrap text-[10px] font-bold text-gray-600">{getPaymentMethodLabel(order.paymentMethod || order.formData?.paymentMethod, lang)}</span></div></td>
+                                        <td className="p-1.5 text-center"><div className="flex flex-col items-center justify-center gap-1"><div title={getPaymentMethodLabel(order.paymentMethod || order.formData?.paymentMethod, lang, paymentSettings)}><img src="/cash-on-delivery.png" alt="توصيل الطلبات" className="w-10 object-contain" /></div><span className="whitespace-nowrap text-[10px] font-bold text-gray-600">{getPaymentMethodLabel(order.paymentMethod || order.formData?.paymentMethod, lang, paymentSettings)}</span></div></td>
                                         <td className="p-1.5 text-center">
                                             <div className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap">
                                                 <span className="text-[10px] font-bold text-gray-600 font-sans">{(() => { const locale = lang === 'ar' ? 'ar-YE-u-nu-latn' : 'en-GB'; if (order.createdAt && typeof order.createdAt.toDate === 'function') return order.createdAt.toDate().toLocaleDateString(locale); if (typeof order.createdAt === 'string') return new Date(order.createdAt).toLocaleDateString(locale); return order.date; })()}</span>

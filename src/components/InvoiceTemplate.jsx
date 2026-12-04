@@ -18,7 +18,7 @@ const toEnglishDigits = (value) => String(value ?? '').replace(/[٠-٩۰-۹]/g, 
     return String(arabicIndex >= 0 ? arabicIndex : persianDigits.indexOf(digit));
 });
 
-const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, generalSettings, hideHeader = false }, ref) => {
+const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, generalSettings, paymentSettings = {}, hideHeader = false }, ref) => {
     const { formatPrice } = useCurrency();
     const currency = generalSettings?.currency || 'YER';
     const previewWidth = typeof window !== 'undefined' && window.innerWidth < 640
@@ -157,8 +157,11 @@ const InvoiceTemplate = React.forwardRef(({ orders, lang = 'ar', onClose, genera
                                                 const method = topLevelMethod && topLevelMethod !== 'manual'
                                                     ? topLevelMethod
                                                     : String(order.formData?.paymentMethod || '').toLowerCase();
-                                                if (method === 'whatsapp') return (lang === 'ar' ? 'واتساب' : 'WhatsApp');
-                                                if (['cash', 'cod', 'manual', 'cash_on_delivery'].includes(method)) return (lang === 'ar' ? 'نقدي / كاش' : 'Cash');
+                                                const customMethod = (Array.isArray(paymentSettings.custom_methods) ? paymentSettings.custom_methods : [])
+                                                    .find(item => String(item.id || '').toLowerCase() === method);
+                                                if (customMethod) return customMethod.title || customMethod.name || customMethod.label || method;
+                                                if (method === 'whatsapp') return (lang === 'ar' ? (paymentSettings.whatsapp_label || 'واتساب') : 'WhatsApp');
+                                                if (['cash', 'cod', 'manual', 'cash_on_delivery'].includes(method)) return (lang === 'ar' ? (paymentSettings.cod_title || 'نقدي / كاش') : 'Cash');
                                                 if (['card', 'jib', 'jib_wallet', 'wallet'].includes(method)) return (lang === 'ar' ? 'محفظة جيب' : 'Jib Wallet');
                                                 if (['transfer', 'bank_transfer'].includes(method)) return (lang === 'ar' ? 'تحويل بنكي' : 'Bank Transfer');
                                                 return order.paymentMethod || order.formData?.paymentMethod || (lang === 'ar' ? 'نقدي / كاش' : 'Cash');

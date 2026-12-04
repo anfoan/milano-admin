@@ -64,7 +64,20 @@ const statusKey = status => {
     return 'new';
 };
 const statusText = key => ({ new: 'طلب جديد', processing: 'قيد التجهيز', shipping: 'قيد التوصيل', completed: 'مكتمل', returned: 'مسترجع' }[key] || 'طلب جديد');
-const paymentText = value => ({ cod: 'الدفع عند الاستلام', cash: 'نقدي / كاش', wallet: 'المحفظة', jib_wallet: 'محفظة جيب', bank: 'تحويل بنكي', whatsapp: 'تحويل واتساب' }[String(value || '').toLowerCase()] || '---');
+const paymentText = (value, paymentSettings = {}) => {
+    const method = String(value || '').toLowerCase();
+    const customMethod = (Array.isArray(paymentSettings.custom_methods) ? paymentSettings.custom_methods : [])
+        .find(item => String(item.id || '').toLowerCase() === method);
+    if (customMethod) return customMethod.title || customMethod.name || customMethod.label || String(value);
+    return ({
+        cod: paymentSettings.cod_title || 'الدفع عند الاستلام',
+        cash: 'نقدي / كاش',
+        wallet: 'المحفظة',
+        jib_wallet: 'محفظة جيب',
+        bank: 'تحويل بنكي',
+        whatsapp: paymentSettings.whatsapp_label || 'تحويل واتساب'
+    }[method] || '---');
+};
 // Wallet invoice cards belong only to storefront checkout. POS and external
 // invoices remain available in the main orders/receipts sections.
 const isStorefrontInvoice = order => order?.isPOS !== true && order?.isExternal !== true;
@@ -76,6 +89,7 @@ const WalletView = ({ generalSettings }) => {
     const [walletTransactions, setWalletTransactions] = useState([]);
     const [customerCredentials, setCustomerCredentials] = useState([]);
     const [settings, setSettings] = useState({ defaultReward: 500, enabled: true });
+    const [paymentSettings, setPaymentSettings] = useState({ custom_methods: [] });
     const [walletSettingsLoaded, setWalletSettingsLoaded] = useState(false);
     const [filter, setFilter] = useState('all');
     const [search, setSearch] = useState('');
@@ -107,7 +121,8 @@ const WalletView = ({ generalSettings }) => {
             onSnapshot(collection(db, 'customer_wallets'), snap => setWallets(snap.docs.map(item => ({ id: item.id, ...item.data() }))), error => console.error('Wallet balance listener:', error)),
             onSnapshot(collection(db, 'wallet_transactions'), snap => setWalletTransactions(snap.docs.map(item => ({ id: item.id, ...item.data() })).sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt))), error => console.error('Wallet transaction listener:', error)),
             onSnapshot(collection(db, 'wallet_customer_credentials'), snap => setCustomerCredentials(snap.docs.map(item => ({ id: item.id, ...item.data() }))), error => { console.error('Customer credentials listener:', error); setCustomerCredentials([]); }),
-            onSnapshot(doc(db, 'settings', 'wallet'), snap => { if (snap.exists()) setSettings(previous => ({ ...previous, ...snap.data() })); setWalletSettingsLoaded(true); }, error => { console.error('Wallet settings listener:', error); setWalletSettingsLoaded(true); })
+            onSnapshot(doc(db, 'settings', 'wallet'), snap => { if (snap.exists()) setSettings(previous => ({ ...previous, ...snap.data() })); setWalletSettingsLoaded(true); }, error => { console.error('Wallet settings listener:', error); setWalletSettingsLoaded(true); }),
+            onSnapshot(doc(db, 'settings', 'payments'), snap => { if (snap.exists()) setPaymentSettings(snap.data()); }, error => console.error('Payment settings listener:', error))
         ];
         return () => stops.forEach(stop => stop());
     }, []);
@@ -562,7 +577,7 @@ const WalletView = ({ generalSettings }) => {
 
         <section className="rounded-[18px] border border-slate-200 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#1a1d23]"><div className="flex flex-col gap-3 md:flex-row-reverse md:items-center md:justify-between"><div className="flex flex-wrap gap-2"><Filter active={filter === 'all'} tone="blue" onClick={() => setFilter('all')}>جميع الفواتير ({storeOrders.length})</Filter><Filter active={filter === 'completed'} tone="emerald" onClick={() => setFilter('completed')}>فواتير مكتملة ومدفوعة ({completedOrders.length})</Filter><Filter active={filter === 'processing'} tone="maroon" onClick={() => setFilter('processing')}>فواتير قيد المعالجة ({inProgressOrders.length})</Filter></div><div dir="ltr" className="flex w-full flex-col gap-2 sm:flex-row sm:items-stretch md:w-auto"><button dir="rtl" type="button" onClick={() => setCustomerDataOpen(value => !value)} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-[10px] font-black text-blue-700 shadow-sm transition hover:bg-blue-100 dark:border-blue-400/30 dark:bg-blue-400/10 dark:text-blue-200 dark:hover:bg-blue-400/15"><Wallet size={14}/><span>بيانات العملاء</span><span className="rounded-md bg-white/75 px-1.5 py-0.5 text-[8px] dark:bg-blue-400/15">{wallets.filter(wallet => normalizeWalletCustomerPhone(wallet.phone).length >= 7).length}</span><ChevronDown size={13} className={`transition ${customerDataOpen ? 'rotate-180' : ''}`}/></button><div dir="rtl" className="relative min-w-0 flex-1 md:w-72"><Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالعميل أو الهاتف أو رقم الفاتورة..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-9 pl-3 text-right text-[10px] font-bold outline-none focus:border-emerald-400 dark:border-white/10 dark:bg-white/5"/></div></div></div></section>
 
-        <section className="space-y-2">{visibleOrders.map((order, index) => <InvoiceCard key={order.id} order={order} wallet={walletMap.get(order.customerWalletId)} position={visibleOrders.length - index} isLatest={order.id === storeOrders[0]?.id} rewarding={rewarding === order.id} deleting={deletingOrderId === order.id} defaultReward={settings.defaultReward} formatAmount={walletAmount} currencyLabel={walletCurrencyText} onReward={() => issueReward(order)} onEdit={() => setEditingOrder(order)} onDelete={() => removeOrder(order)} onPrint={() => openWalletInvoice(order)} onChangeStatus={status => saveStatus(order, status)} onManageWallet={() => { const wallet = walletMap.get(order.customerWalletId); if (wallet) setManagingWallet({ wallet, order }); else setNotice('لا توجد محفظة مرتبطة بهذه الفاتورة بعد.'); }}/>) }{visibleOrders.length === 0 && <div className="rounded-[18px] border border-slate-200 bg-white py-16 text-center text-sm font-bold text-slate-400 shadow-sm dark:border-white/10 dark:bg-[#1a1d23]">لا توجد فواتير مطابقة للبحث الحالي.</div>}</section>
+        <section className="space-y-2">{visibleOrders.map((order, index) => <InvoiceCard key={order.id} order={order} wallet={walletMap.get(order.customerWalletId)} paymentSettings={paymentSettings} position={visibleOrders.length - index} isLatest={order.id === storeOrders[0]?.id} rewarding={rewarding === order.id} deleting={deletingOrderId === order.id} defaultReward={settings.defaultReward} formatAmount={walletAmount} currencyLabel={walletCurrencyText} onReward={() => issueReward(order)} onEdit={() => setEditingOrder(order)} onDelete={() => removeOrder(order)} onPrint={() => openWalletInvoice(order)} onChangeStatus={status => saveStatus(order, status)} onManageWallet={() => { const wallet = walletMap.get(order.customerWalletId); if (wallet) setManagingWallet({ wallet, order }); else setNotice('لا توجد محفظة مرتبطة بهذه الفاتورة بعد.'); }}/>) }{visibleOrders.length === 0 && <div className="rounded-[18px] border border-slate-200 bg-white py-16 text-center text-sm font-bold text-slate-400 shadow-sm dark:border-white/10 dark:bg-[#1a1d23]">لا توجد فواتير مطابقة للبحث الحالي.</div>}</section>
 
         {rewardModalOpen && <RewardSettingsModal amount={settings.defaultReward} currencyCode={walletDisplayCurrency} saving={savingReward} onClose={() => setRewardModalOpen(false)} onSave={saveReward}/>}
         {managingWallet && <WalletAdjustmentModal wallet={managingWallet.wallet} order={managingWallet.order} defaultReward={settings.defaultReward} currencyCode={walletDisplayCurrency} currencyLabel={walletCurrencyText} formatAmount={walletAmount} saving={savingWalletAdjustment} onClose={() => setManagingWallet(null)} onSave={saveWalletAdjustment}/>}
@@ -573,7 +588,7 @@ const WalletView = ({ generalSettings }) => {
 
         {notice && <div dir="rtl" className={`fixed inset-x-0 bottom-5 z-[160] mx-auto w-fit max-w-[calc(100vw-2rem)] -translate-x-5 rounded-xl border px-4 py-3 text-center text-xs font-black shadow-xl ${notice.startsWith('لن يتم إيداع مكافأة العميل') ? 'border-rose-400/70 bg-rose-500/20 text-rose-700 backdrop-blur-sm dark:border-rose-400/55 dark:bg-rose-500/20 dark:text-rose-200' : 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-400/40 dark:bg-[#183127] dark:text-emerald-200'}`}>{notice}</div>}
         {editingOrder && <InvoiceEditModal key={editingOrder.id} order={editingOrder} wallet={walletMap.get(editingOrder.customerWalletId)} defaultReward={settings.defaultReward} currencyCode={walletDisplayCurrency} currencyLabel={walletCurrencyText} formatAmount={walletAmount} onClose={() => setEditingOrder(null)} onSave={draft => saveInvoice({ ...draft, total: toWalletBase(draft.total), walletRewardOverride: toWalletBase(draft.walletRewardOverride), walletBalance: toWalletBase(draft.walletBalance) })}/>}
-        {printingOrder && <div style={{ position: 'fixed', left: '-10000px', top: 0 }}><div id="wallet-printable-single-invoice"><InvoiceTemplate orders={[{ ...printingOrder, date: orderDate(printingOrder.createdAt || printingOrder.date), formData: { ...printingOrder.formData, phone: customerPhone(printingOrder) } }]} lang="ar" generalSettings={generalSettings} hideHeader={true}/></div></div>}
+        {printingOrder && <div style={{ position: 'fixed', left: '-10000px', top: 0 }}><div id="wallet-printable-single-invoice"><InvoiceTemplate orders={[{ ...printingOrder, date: orderDate(printingOrder.createdAt || printingOrder.date), formData: { ...printingOrder.formData, phone: customerPhone(printingOrder) } }]} lang="ar" generalSettings={generalSettings} paymentSettings={paymentSettings} hideHeader={true}/></div></div>}
     </div>;
 };
 
@@ -694,7 +709,7 @@ const Filter = ({ active, tone, onClick, children }) => <button onClick={onClick
 
 const InvoiceMeta = ({ label, value, ltr = false, tone = '', center = false }) => <div className={`min-h-[62px] px-3 py-2 ${center ? 'text-center' : 'text-right'}`}><p className="text-[9px] font-bold text-slate-500 dark:text-slate-400">{label}</p><div dir={ltr ? 'ltr' : undefined} className={`mt-1 truncate text-[11px] font-black ${tone === 'emerald' ? 'text-emerald-600 dark:text-emerald-400' : tone === 'amber' ? 'text-amber-600 dark:text-amber-300' : 'text-slate-800 dark:text-slate-100'}`}>{value ?? '---'}</div></div>;
 
-const InvoiceCard = ({ order, wallet, position, isLatest, rewarding, deleting, defaultReward, formatAmount, currencyLabel, onReward, onEdit, onDelete, onPrint, onChangeStatus, onManageWallet }) => {
+const InvoiceCard = ({ order, wallet, paymentSettings, position, isLatest, rewarding, deleting, defaultReward, formatAmount, currencyLabel, onReward, onEdit, onDelete, onPrint, onChangeStatus, onManageWallet }) => {
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
     const key = statusKey(order.status);
     const complete = key === 'completed';
@@ -735,6 +750,7 @@ const InvoiceCard = ({ order, wallet, position, isLatest, rewarding, deleting, d
                 <InvoiceMeta label="كلمة المرور:" tone="amber" value={<span dir="ltr" className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] text-amber-700 dark:border-amber-500/35 dark:bg-amber-950/60 dark:text-amber-300"><span>{wallet?.pinConfigured ? 'محمي' : '---'}</span><KeyRound size={11}/></span>}/>
                 <InvoiceMeta label="تكلفة التوصيل" tone="amber" value={<span dir="ltr" className="inline-flex items-center gap-1"><span>{formatAmount(deliveryCost)}</span><span className="rounded bg-amber-500/15 px-1 font-sans text-[9px]">$</span></span>}/>
                 <InvoiceMeta label="المدينة / التوصيل" value={destination} center/>
+                <InvoiceMeta label="طريقة الدفع" value={paymentText(order.paymentMethod || order.formData?.paymentMethod, paymentSettings)} center/>
                 <InvoiceMeta label="إجمالي الفاتورة" tone="emerald" value={<span dir="rtl" className="inline-flex items-baseline gap-1"><span dir="ltr">{formatAmount(order.total)}</span><span className="font-sans text-[9px]">{currencyLabel}</span></span>}/>
             </div>
         </div>
