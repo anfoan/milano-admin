@@ -67,6 +67,12 @@ const formatOrderDateTime = (value, useArabicPeriod = true) => {
     return normalized;
 };
 
+const normalizeEditableOrder = (source = {}) => ({
+    ...source,
+    formData: { ...(source.formData || {}) },
+    cartItems: source.cartItems?.map(item => ({ ...item })) || []
+});
+
 const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initialEditMode = false, onUpdate }) => {
     const { formatPrice, exchangeRate } = useCurrency();
     const [status, setStatus] = useState(order.status);
@@ -79,11 +85,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
 
     // Edit Mode State
     const [isEditing, setIsEditing] = useState(initialEditMode);
-    const [editOrder, setEditOrder] = useState({
-        ...order,
-        formData: { ...order.formData },
-        cartItems: order.cartItems?.map(item => ({ ...item })) || []
-    });
+    const [editOrder, setEditOrder] = useState(() => normalizeEditableOrder(order));
     // State for Product Search
     const [allProducts, setAllProducts] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
@@ -114,11 +116,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
         setStatus(order.status);
         setAdminNote(order.adminNote || '');
         setShowNoteOnInvoice(order.showNoteOnInvoice || false);
-        setEditOrder({
-            ...order,
-            formData: { ...order.formData },
-            cartItems: order.cartItems?.map(item => ({ ...item })) || []
-        });
+        setEditOrder(normalizeEditableOrder(order));
     }, [order]);
 
     React.useEffect(() => {
@@ -350,6 +348,8 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
     const isRTL = lang === 'ar';
     const orderPaymentMethod = order.paymentMethod || order.formData?.paymentMethod;
     const editPaymentMethod = editOrder.formData?.paymentMethod || editOrder.paymentMethod || 'cash';
+    const hasEditChanges = isEditing
+        && JSON.stringify(editOrder) !== JSON.stringify(normalizeEditableOrder(order));
 
     // --- Actions ---
     const handleStatusUpdate = async (newStatus) => {
@@ -666,7 +666,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                 <div className="flex-1" />
 
                 <div className="flex gap-2">
-                    {isEditing ? (
+                    {isEditing ? (hasEditChanges ? (
                         <>
                             <button
                                 onClick={handleSaveChanges}
@@ -679,11 +679,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                             <button
                                 onClick={() => {
                                     setIsEditing(false);
-                                    setEditOrder({
-                                        ...order,
-                                        formData: { ...order.formData },
-                                        cartItems: order.cartItems?.map(item => ({ ...item })) || []
-                                    });
+                                    setEditOrder(normalizeEditableOrder(order));
                                 }}
                                 className="bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all active:scale-95"
                             >
@@ -691,7 +687,7 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                 <span>{txt.cancel}</span>
                             </button>
                         </>
-                    ) : (
+                    ) : null) : (
                         <button
                             onClick={() => setIsEditing(true)}
                             className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-blue-500/20 active:scale-95"
