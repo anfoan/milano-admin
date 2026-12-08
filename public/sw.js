@@ -21,10 +21,11 @@ const withBadgeStore = (mode, callback) => new Promise((resolve, reject) => {
 
 const setApplicationBadge = async (count) => {
     try {
-        if (count > 0 && self.registration.setAppBadge) {
-            await self.registration.setAppBadge(count);
-        } else if (self.registration.clearAppBadge) {
-            await self.registration.clearAppBadge();
+        const badgeTarget = self.navigator || self.registration;
+        if (count > 0 && typeof badgeTarget?.setAppBadge === 'function') {
+            await badgeTarget.setAppBadge(count);
+        } else if (typeof badgeTarget?.clearAppBadge === 'function') {
+            await badgeTarget.clearAppBadge();
         }
     } catch (_) {
         // App badges are optional and not supported by every browser/PWA host.
