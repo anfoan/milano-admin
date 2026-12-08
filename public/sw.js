@@ -1,23 +1,6 @@
 // Milano Admin service worker: cache images for responsiveness, but always refresh application code.
-const CACHE_NAME = 'milano-admin-cache-v8-runtime-safe';
-const BADGE_DB_NAME = 'milano-admin-notification-badge';
-const BADGE_STORE_NAME = 'state';
-const BADGE_KEY = 'unread-count';
-
-const withBadgeStore = (mode, callback) => new Promise((resolve, reject) => {
-    const request = indexedDB.open(BADGE_DB_NAME, 1);
-    request.onupgradeneeded = () => {
-        request.result.createObjectStore(BADGE_STORE_NAME);
-    };
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => {
-        const database = request.result;
-        const transaction = database.transaction(BADGE_STORE_NAME, mode);
-        transaction.oncomplete = () => database.close();
-        transaction.onerror = () => reject(transaction.error);
-        resolve(callback(transaction.objectStore(BADGE_STORE_NAME)));
-    };
-});
+const CACHE_NAME = 'milano-admin-cache-v9-runtime-safe';
+const BADGE_STATE_URL = '/__milano_notification_badge_count__';
 
 const setApplicationBadge = async (count) => {
     try {
@@ -34,16 +17,11 @@ const setApplicationBadge = async (count) => {
 
 const changeBadgeCount = async (delta) => {
     try {
-        const nextCount = await withBadgeStore('readwrite', (store) => new Promise((resolve, reject) => {
-            const readRequest = store.get(BADGE_KEY);
-            readRequest.onerror = () => reject(readRequest.error);
-            readRequest.onsuccess = () => {
-                const count = Math.max(0, Number(readRequest.result) || 0) + delta;
-                const writeRequest = store.put(count, BADGE_KEY);
-                writeRequest.onerror = () => reject(writeRequest.error);
-                writeRequest.onsuccess = () => resolve(count);
-            };
-        }));
+        const cache = await caches.open(CACHE_NAME);
+        const storedResponse = await cache.match(BADGE_STATE_URL);
+        const storedCount = storedResponse ? Number(await storedResponse.text()) : 0;
+        const nextCount = Math.max(0, (Number.isFinite(storedCount) ? storedCount : 0) + delta);
+        await cache.put(BADGE_STATE_URL, new Response(String(nextCount), { headers: { 'Content-Type': 'text/plain' } }));
         await setApplicationBadge(nextCount);
         return nextCount;
     } catch (_) {
