@@ -67,9 +67,8 @@ self.addEventListener('push', (event) => {
     const notificationTitle = data.title || 'إشعار جديد من ميلانو';
     const notificationBody = data.body || 'وصل طلب جديد إلى لوحة التحكم.';
     // Keep the app attribution above the content, as in the previous notification layout.
-    event.waitUntil((async () => {
-        await changeBadgeCount(1);
-        await self.registration.showNotification('\u200B', {
+    event.waitUntil(Promise.allSettled([
+        self.registration.showNotification('\u200B', {
             body: `${notificationTitle}\n${notificationBody}`,
             icon: data.icon || '/admin-icon-192.png',
             badge: data.badge || '/admin-icon-192.png',
@@ -85,8 +84,9 @@ self.addEventListener('push', (event) => {
                 stockStatus: data.stockStatus || '',
                 messageId: data.messageId || ''
             }
-        });
-    })());
+        }),
+        changeBadgeCount(1)
+    ]));
 });
 
 self.addEventListener('notificationclick', (event) => {
