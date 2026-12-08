@@ -1,5 +1,54 @@
 // Milano Admin service worker: cache images for responsiveness, but always refresh application code.
-const CACHE_NAME = 'milano-admin-cache-v7-runtime-safe';
+const CACHE_NAME = 'milano-admin-cache-v8-runtime-safe';
+const BADGE_DB_NAME = 'milano-admin-notification-badge';
+const BADGE_STORE_NAME = 'state';
+const BADGE_KEY = 'unread-count';
+
+const withBadgeStore = (mode, callback) => new Promise((resolve, reject) => {
+    const request = indexedDB.open(BADGE_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+        request.result.createObjectStore(BADGE_STORE_NAME);
+    };
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+        const database = request.result;
+        const transaction = database.transaction(BADGE_STORE_NAME, mode);
+        transaction.oncomplete = () => database.close();
+        transaction.onerror = () => reject(transaction.error);
+        resolve(callback(transaction.objectStore(BADGE_STORE_NAME)));
+    };
+});
+
+const setApplicationBadge = async (count) => {
+    try {
+        if (count > 0 && self.registration.setAppBadge) {
+            await self.registration.setAppBadge(count);
+        } else if (self.registration.clearAppBadge) {
+            await self.registration.clearAppBadge();
+        }
+    } catch (_) {
+        // App badges are optional and not supported by every browser/PWA host.
+    }
+};
+
+const changeBadgeCount = async (delta) => {
+    try {
+        const nextCount = await withBadgeStore('readwrite', (store) => new Promise((resolve, reject) => {
+            const readRequest = store.get(BADGE_KEY);
+            readRequest.onerror = () => reject(readRequest.error);
+            readRequest.onsuccess = () => {
+                const count = Math.max(0, Number(readRequest.result) || 0) + delta;
+                const writeRequest = store.put(count, BADGE_KEY);
+                writeRequest.onerror = () => reject(writeRequest.error);
+                writeRequest.onsuccess = () => resolve(count);
+            };
+        }));
+        await setApplicationBadge(nextCount);
+        return nextCount;
+    } catch (_) {
+        return 0;
+    }
+};
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -17,36 +66,41 @@ self.addEventListener('push', (event) => {
     const notificationTitle = data.title || 'إشعار جديد من ميلانو';
     const notificationBody = data.body || 'وصل طلب جديد إلى لوحة التحكم.';
     // Keep the app attribution above the content, as in the previous notification layout.
-    event.waitUntil(self.registration.showNotification('\u200B', {
-        body: `${notificationTitle}\n${notificationBody}`,
-        icon: data.icon || '/admin-icon-192.png',
-        badge: data.badge || '/admin-icon-192.png',
-        tag: data.tag || `milano-${data.orderId || data.productId || data.messageId || Date.now()}`,
-        renotify: true,
-        silent: false,
-        vibrate: [180, 80, 180],
-        data: {
-            url: data.url || '/milano-dashboard-vault-77',
-            orderId: data.orderId || '',
-            productId: data.productId || '',
-            quantity: data.quantity ?? '',
-            stockStatus: data.stockStatus || '',
-            messageId: data.messageId || ''
-        }
-    }));
+    event.waitUntil((async () => {
+        await changeBadgeCount(1);
+        await self.registration.showNotification('\u200B', {
+            body: `${notificationTitle}\n${notificationBody}`,
+            icon: data.icon || '/admin-icon-192.png',
+            badge: data.badge || '/admin-icon-192.png',
+            tag: data.tag || `milano-${data.orderId || data.productId || data.messageId || Date.now()}`,
+            renotify: true,
+            silent: false,
+            vibrate: [180, 80, 180],
+            data: {
+                url: data.url || '/milano-dashboard-vault-77',
+                orderId: data.orderId || '',
+                productId: data.productId || '',
+                quantity: data.quantity ?? '',
+                stockStatus: data.stockStatus || '',
+                messageId: data.messageId || ''
+            }
+        });
+    })());
 });
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
     const targetUrl = new URL(event.notification.data?.url || '/milano-dashboard-vault-77', self.location.origin).href;
-    event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    event.waitUntil((async () => {
+        await changeBadgeCount(-1);
+        const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
         const openClient = clientList.find((client) => 'focus' in client);
         if (openClient) {
-            openClient.navigate(targetUrl);
+            await openClient.navigate(targetUrl);
             return openClient.focus();
         }
         return clients.openWindow(targetUrl);
-    }));
+    })());
 });
 
 const isHttpGet = (request) => request.method === 'GET'
