@@ -20,10 +20,11 @@ const AdminLogin = () => {
 
     const isEmail = (val) => val.includes('@');
     const isWorkerEmail = (val) => val.trim().toLowerCase().endsWith('@milano-store.com');
+    const saveRememberedLogin = (nextUsername = username, nextPassword = password) => {
+        safeLocalSet(REMEMBERED_LOGIN_KEY, JSON.stringify({ username: nextUsername.trim(), password: nextPassword, remember: true }));
+    };
     const updateRememberedLogin = () => {
-        if (rememberLogin) {
-            safeLocalSet(REMEMBERED_LOGIN_KEY, JSON.stringify({ username: username.trim(), password, remember: true }));
-        }
+        if (rememberLogin) saveRememberedLogin();
     };
 
     const handleLogin = async (e) => {
@@ -181,7 +182,11 @@ const AdminLogin = () => {
                                 data-lpignore="true"
                                 data-1p-ignore="true"
                                 value={username}
-                                onChange={(e) => setUsername(e.target.value)}
+                                onChange={(e) => {
+                                    const nextUsername = e.target.value;
+                                    setUsername(nextUsername);
+                                    if (rememberLogin) saveRememberedLogin(nextUsername, password);
+                                }}
                                 className="w-full bg-gray-50 dark:bg-[#2a2e35] border border-gray-100 dark:border-white/5 rounded-2xl py-4 pr-12 pl-4 outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#2a2e35] transition-all font-bold text-gray-900 dark:text-white text-right dark:[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#2a2e35] dark:[&:-webkit-autofill]:[-webkit-text-fill-color:#fff]"
                                 placeholder="اسم المستخدم أو البريد الإلكتروني"
                                 dir="auto"
@@ -203,7 +208,8 @@ const AdminLogin = () => {
                                     onChange={(e) => {
                                         const checked = e.target.checked;
                                         setRememberLogin(checked);
-                                        if (!checked) safeLocalRemove(REMEMBERED_LOGIN_KEY);
+                                        if (checked) saveRememberedLogin(username, password);
+                                        else safeLocalRemove(REMEMBERED_LOGIN_KEY);
                                     }}
                                     className="h-4 w-4 cursor-pointer accent-blue-600"
                                 />
@@ -216,7 +222,11 @@ const AdminLogin = () => {
                                 data-lpignore="true"
                                 data-1p-ignore="true"
                                 value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                onChange={(e) => {
+                                    const nextPassword = e.target.value;
+                                    setPassword(nextPassword);
+                                    if (rememberLogin) saveRememberedLogin(username, nextPassword);
+                                }}
                                 className="w-full bg-gray-50 dark:bg-[#2a2e35] border border-gray-100 dark:border-white/5 rounded-2xl py-4 pr-12 pl-12 outline-none focus:border-blue-500 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-[#2a2e35] transition-all font-bold text-gray-900 dark:text-white dark:[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_#2a2e35] dark:[&:-webkit-autofill]:[-webkit-text-fill-color:#fff]"
                                 placeholder="••••••••"
                                 required
