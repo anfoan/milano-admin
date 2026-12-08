@@ -1,6 +1,7 @@
 // Milano Admin service worker: cache images for responsiveness, but always refresh application code.
 const CACHE_NAME = 'milano-admin-cache-v9-runtime-safe';
 const BADGE_STATE_URL = '/__milano_notification_badge_count__';
+const getBadgeStateRequest = () => new Request(new URL(BADGE_STATE_URL, self.location.origin));
 
 const setApplicationBadge = async (count) => {
     try {
@@ -16,17 +17,19 @@ const setApplicationBadge = async (count) => {
 };
 
 const changeBadgeCount = async (delta) => {
+    let nextCount = delta > 0 ? 1 : 0;
     try {
         const cache = await caches.open(CACHE_NAME);
-        const storedResponse = await cache.match(BADGE_STATE_URL);
+        const badgeStateRequest = getBadgeStateRequest();
+        const storedResponse = await cache.match(badgeStateRequest);
         const storedCount = storedResponse ? Number(await storedResponse.text()) : 0;
-        const nextCount = Math.max(0, (Number.isFinite(storedCount) ? storedCount : 0) + delta);
-        await cache.put(BADGE_STATE_URL, new Response(String(nextCount), { headers: { 'Content-Type': 'text/plain' } }));
-        await setApplicationBadge(nextCount);
-        return nextCount;
+        nextCount = Math.max(0, (Number.isFinite(storedCount) ? storedCount : 0) + delta);
+        await cache.put(badgeStateRequest, new Response(String(nextCount), { headers: { 'Content-Type': 'text/plain' } }));
     } catch (_) {
-        return 0;
+        // Keep the visible badge working even if local persistence is unavailable.
     }
+    await setApplicationBadge(nextCount);
+    return nextCount;
 };
 
 self.addEventListener('install', () => self.skipWaiting());
