@@ -220,6 +220,20 @@ const AdminNotifications = ({ lang: propLang }) => {
         return { notifications, unreadCount };
     }, [orderNotifications, messageNotifications]);
 
+    // Keep the installed Home Screen app badge synchronized with the real unread total.
+    useEffect(() => {
+        if (typeof navigator === 'undefined' || typeof navigator.setAppBadge !== 'function') return;
+        const updateAppBadge = async () => {
+            try {
+                if (unreadCount > 0) await navigator.setAppBadge(unreadCount);
+                else if (typeof navigator.clearAppBadge === 'function') await navigator.clearAppBadge();
+            } catch (_) {
+                // Badges are optional and can be disabled by the device settings.
+            }
+        };
+        void updateAppBadge();
+    }, [unreadCount]);
+
     const handleMarkAsRead = async () => {
         // This is tricky if we don't have a 'read' field.
         // User asked for "Mark all as read". 
