@@ -13,6 +13,7 @@ const PageMetadataHandler = () => {
         let pageDesc = "";
 
         const path = location.pathname;
+        const isAdminPath = path.startsWith('/milano-secure-gate-99') || path.startsWith('/milano-dashboard-vault-77');
         if (path === '/') {
            const storeName = generalSettings?.storeName || "متجر ميلانو";
             pageTitle = storeName; // Added this line to ensure pageTitle is set
@@ -35,7 +36,7 @@ const PageMetadataHandler = () => {
                 pageTitle = document.title;
             }
             pageDesc = "تسوق أفضل المستلزمات الرياضية لكرة القدم (بواتي، فنايل نسخة اللاعبين، ترنكات صوف) بخامة فيتنامية في متجر ميلانو. جودة عالمية وتوصيل لكل اليمن.";
-        } else if (path.startsWith('/milano-secure-gate-99') || path.startsWith('/milano-dashboard-vault-77')) {
+        } else if (isAdminPath) {
             pageTitle = generalSettings?.adminTitle || "إعدادات ميلانو";
             pageDesc = "لوحة تحكم مدير متجر ميلانو.";
         } else {
@@ -64,16 +65,19 @@ const PageMetadataHandler = () => {
         updateMeta('og:title', pageTitle, true);
         updateMeta('og:description', pageDesc, true);
         updateMeta('og:type', 'website', true);
-        updateMeta('og:url', storeUrl + location.pathname, true);
-        updateMeta('og:site_name', generalSettings?.storeName || "متجر ميلانو", true);
+        const metadataOrigin = isAdminPath ? window.location.origin : storeUrl;
+        const metadataImage = isAdminPath
+            ? `${window.location.origin}/admin-new-icon.png`
+            : `${storeUrl}/logo.jpg`;
+        updateMeta('og:url', metadataOrigin + location.pathname, true);
+        updateMeta('og:site_name', isAdminPath ? 'إعدادات ميلانو' : (generalSettings?.storeName || "متجر ميلانو"), true);
 
         // Image Handling: Don't overwrite if product page already has an image
         const currentOgImage = document.querySelector('meta[property="og:image"]')?.content;
         const isProductPath = path.startsWith('/product/');
         if (!isProductPath || !currentOgImage || currentOgImage.includes('logo.jpg')) {
-            const defaultImg = storeUrl + "/logo.jpg";
-            updateMeta('og:image', defaultImg, true);
-            updateMeta('twitter:image', defaultImg);
+            updateMeta('og:image', metadataImage, true);
+            updateMeta('twitter:image', metadataImage);
         }
 
         // Twitter Cards
@@ -88,7 +92,7 @@ const PageMetadataHandler = () => {
             canonical.rel = 'canonical';
             document.head.appendChild(canonical);
         }
-        canonical.href = storeUrl + location.pathname;
+        canonical.href = metadataOrigin + location.pathname;
 
         // JSON-LD Schema (Organization/LocalBusiness)
         let schemaScript = document.querySelector('#schema-org');
