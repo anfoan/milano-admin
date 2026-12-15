@@ -1,4 +1,4 @@
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 
 const PUSH_CONFIG_URL = '/api/push/config';
@@ -63,5 +63,13 @@ export const disableAdminPush = async () => {
   if (!('serviceWorker' in navigator)) return;
   const registration = await getAdminPushRegistration();
   const subscription = await registration.pushManager.getSubscription();
-  if (subscription) await subscription.unsubscribe();
+  if (!subscription) return;
+  const endpoint = subscription.endpoint;
+  await subscription.unsubscribe();
+  try {
+    const snapshot = await getDocs(query(collection(db, 'push_subscriptions'), where('endpoint', '==', endpoint)));
+    await Promise.all(snapshot.docs.map(subscriptionDoc => updateDoc(subscriptionDoc.ref, { enabled: false })));
+  } catch (_) {
+    // Local browser unsubscribe still prevents this device from receiving pushes.
+  }
 };

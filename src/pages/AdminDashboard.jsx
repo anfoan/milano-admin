@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { auth, db } from '../lib/firebase';
-import { signOut } from 'firebase/auth';
+import { signInAnonymously, signOut } from 'firebase/auth';
 import { doc, getDoc, setDoc, onSnapshot, collection, query, where } from 'firebase/firestore';
 import Sidebar from '../components/admin/Sidebar';
 import { safeLocalGet, safeLocalSet, safeLocalRemove, safeSessionGet, safeSessionRemove, safeJsonParse } from '../lib/safeStorage';
@@ -349,6 +349,22 @@ const AdminDashboard = () => {
         return () => unsubscribe();
     }, [navigate]);
 
+    // Workers must never keep a previous admin push subscription on their device.
+    useEffect(() => {
+        if (!isWorker) return undefined;
+        let cancelled = false;
+        const revokeWorkerPush = async () => {
+            try {
+                await signInAnonymously(auth);
+                if (!cancelled) await disableAdminPush();
+            } catch (_) {
+                // The dashboard remains usable even when push cleanup is unavailable.
+            }
+        };
+        void revokeWorkerPush();
+        return () => { cancelled = true; };
+    }, [isWorker]);
+
     // ... (existing imports, but make sure to include auth and signOut if not just relying on local storage)
 
     const handleLogout = async () => {
@@ -595,7 +611,7 @@ const AdminDashboard = () => {
                         <div className="flex items-center gap-2 lg:gap-3 ms-0 lg:ms-6">
                             <ThemeToggle />
 
-                            <AdminNotifications lang={lang} />
+                            {!isWorker && <AdminNotifications lang={lang} />}
 
                             <a
                                 href={generalSettings?.storeUrl || 'https://milano2.netlify.app/'}

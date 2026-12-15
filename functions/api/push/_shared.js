@@ -26,7 +26,7 @@ export const sendToSubscriptions = async (payload, env) => {
   const response = await fetch(firestoreUrl('push_subscriptions'));
   if (!response.ok) throw new Error(`Firestore subscription read failed: ${response.status}`);
   const data = await response.json();
-  const subscriptions = (data.documents || []).map(document => ({ id: document.name.split('/').pop(), ...readFields(document.fields) })).filter(item => item.endpoint && item.p256dh && item.auth);
+  const subscriptions = (data.documents || []).map(document => ({ id: document.name.split('/').pop(), ...readFields(document.fields) })).filter(item => item.enabled !== false && item.endpoint && item.p256dh && item.auth);
   const vapid = { subject: VAPID_SUBJECT, publicKey: VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
   const results = await Promise.allSettled(subscriptions.map(async (subscription) => {
     const pushSubscription = {
