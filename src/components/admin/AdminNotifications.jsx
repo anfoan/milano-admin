@@ -19,6 +19,7 @@ const AdminNotifications = ({ lang: propLang }) => {
     const lastOrderCount = useRef(0);
     const lastMessageCount = useRef(0);
     const lastNotifiedId = useRef(safeLocalGet('milano_last_notified_order_id') || '');
+    const lastInventoryNotificationId = useRef('');
 
     const lang = propLang || safeLocalGet('adminLang') || 'ar';
     const isRTL = lang === 'ar';
@@ -184,11 +185,19 @@ const AdminNotifications = ({ lang: propLang }) => {
 
         const inventoryQ = query(collection(db, 'admin_notifications'), orderBy('createdAt', 'desc'), limit(50));
         const unsubscribeInventory = onSnapshot(inventoryQ, (snap) => {
-            setInventoryNotifications(snap.docs.map(doc => ({
+            const inventoryItems = snap.docs.map(doc => ({
                 id: doc.id,
                 type: 'inventory',
                 ...doc.data()
-            })));
+            }));
+            setInventoryNotifications(inventoryItems);
+
+            // Play the alert only for an inventory event received after the initial load.
+            const latestInventory = inventoryItems[0];
+            if (latestInventory && lastInventoryNotificationId.current && latestInventory.id !== lastInventoryNotificationId.current) {
+                showToast(latestInventory);
+            }
+            if (latestInventory) lastInventoryNotificationId.current = latestInventory.id;
         }, (error) => {
             console.error('Error loading inventory notifications', error);
         });
