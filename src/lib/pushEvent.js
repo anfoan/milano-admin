@@ -1,3 +1,6 @@
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from './firebase';
+
 const ADMIN_PUSH_EVENT_ENDPOINT = '/api/push/event';
 
 const send = (payload) => fetch(ADMIN_PUSH_EVENT_ENDPOINT, {
@@ -8,10 +11,11 @@ const send = (payload) => fetch(ADMIN_PUSH_EVENT_ENDPOINT, {
 }).catch(() => undefined);
 
 export const notifyAdminOfInventoryChanges = (changes = [], source = 'inventory') => {
-  const events = changes
+  const validChanges = changes
     .filter(change => change?.id && Number.isFinite(Number(change.quantity)) && Number(change.quantity) >= 0)
-    .filter(change => Number(change.quantity) <= 5)
-    .map(change => send({
+    .filter(change => Number(change.quantity) <= 5);
+
+  const events = validChanges.map(change => send({
       type: 'inventory',
       source,
       product: {
@@ -21,7 +25,18 @@ export const notifyAdminOfInventoryChanges = (changes = [], source = 'inventory'
         image: change.image || change.mainImage || ''
       }
     }));
-  return Promise.allSettled(events);
+  const bellNotifications = validChanges.map(change => addDoc(collection(db, 'admin_notifications'), {
+    type: 'inventory',
+    source,
+    productId: change.id,
+    productName: change.name || 'منتج',
+    quantity: Number(change.quantity),
+    image: change.image || change.mainImage || '',
+    adminViewed: false,
+    createdAt: serverTimestamp()
+  }));
+
+  return Promise.allSettled([...events, ...bellNotifications]);
 };
 
 export const notifyAdminOfNewMessage = (message) => {

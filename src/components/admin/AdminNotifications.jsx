@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Bell, Check, ShoppingBag, Clock, MessageSquare, X } from 'lucide-react';
+import { Bell, Check, ShoppingBag, Clock, MessageSquare, AlertTriangle, X } from 'lucide-react';
 import { db, auth } from '../../lib/firebase';
 import { safeLocalGet, safeLocalSet, safeSessionGet } from '../../lib/safeStorage';
 import { signInAnonymously } from 'firebase/auth';
@@ -46,6 +46,7 @@ const AdminNotifications = ({ lang: propLang }) => {
 
     const [orderNotifications, setOrderNotifications] = useState([]);
     const [messageNotifications, setMessageNotifications] = useState([]);
+    const [inventoryNotifications, setInventoryNotifications] = useState([]);
     const [authReady, setAuthReady] = useState(false);
     const notificationAudioRef = useRef(null);
     const pendingSyncIdsRef = useRef(new Set());
@@ -181,6 +182,17 @@ const AdminNotifications = ({ lang: propLang }) => {
              });
         });
 
+        const inventoryQ = query(collection(db, 'admin_notifications'), orderBy('createdAt', 'desc'), limit(50));
+        const unsubscribeInventory = onSnapshot(inventoryQ, (snap) => {
+            setInventoryNotifications(snap.docs.map(doc => ({
+                id: doc.id,
+                type: 'inventory',
+                ...doc.data()
+            })));
+        }, (error) => {
+            console.error('Error loading inventory notifications', error);
+        });
+
         const unsubscribeMessages = onSnapshot(messageQ, (snapshot) => {
             if (snapshot.empty) return;
 
@@ -205,6 +217,7 @@ const AdminNotifications = ({ lang: propLang }) => {
             unsubscribeOrders();
             unsubscribeFullOrders();
             unsubscribeMessages();
+            unsubscribeInventory();
             window.clearTimeout(toastTimerRef.current);
         };
     }, [authReady]);
@@ -214,11 +227,12 @@ const AdminNotifications = ({ lang: propLang }) => {
     const { notifications, unreadCount } = useMemo(() => {
         const notifications = [
             ...orderNotifications.map(o => ({ ...o, type: 'order', sortDate: o.createdAt?.toDate ? o.createdAt.toDate() : new Date(o.date) })),
-            ...messageNotifications.map(m => ({ ...m, type: 'message', sortDate: m.createdAt?.toDate ? m.createdAt.toDate() : new Date(m.date) }))
+            ...messageNotifications.map(m => ({ ...m, type: 'message', sortDate: m.createdAt?.toDate ? m.createdAt.toDate() : new Date(m.date) })),
+            ...inventoryNotifications.map(item => ({ ...item, sortDate: item.createdAt?.toDate ? item.createdAt.toDate() : new Date(item.date) }))
         ].sort((a, b) => b.sortDate - a.sortDate);
-        const unreadCount = notifications.filter(n => ((n.type === 'order' && ((n.status === 'new' && !n.adminViewed) || ((n.isPOS === true || n.isExternal === true) && n.adminViewed === false))) || (n.type === 'message' && n.status === 'new'))).length;
+        const unreadCount = notifications.filter(n => ((n.type === 'order' && ((n.status === 'new' && !n.adminViewed) || ((n.isPOS === true || n.isExternal === true) && n.adminViewed === false))) || (n.type === 'message' && n.status === 'new') || (n.type === 'inventory' && !n.adminViewed))).length;
         return { notifications, unreadCount };
-    }, [orderNotifications, messageNotifications]);
+    }, [orderNotifications, messageNotifications, inventoryNotifications]);
 
     // Keep the installed Home Screen app badge synchronized with the real unread total.
     useEffect(() => {
@@ -246,12 +260,12 @@ const AdminNotifications = ({ lang: propLang }) => {
         // But to be "Real", we should probably update a field `adminViewed`.
         // Let's check if we can update documents.
 
-        const unreadDocs = notifications.filter(n => n.type === 'order' && ((n.status === 'new' && !n.adminViewed) || ((n.isPOS === true || n.isExternal === true) && n.adminViewed === false)));
+        const unreadDocs = notifications.filter(n => (n.type === 'order' && ((n.status === 'new' && !n.adminViewed) || ((n.isPOS === true || n.isExternal === true) && n.adminViewed === false))) || (n.type === 'inventory' && !n.adminViewed));
 
         unreadDocs.forEach(async (order) => {
             try {
-                const orderRef = doc(db, "orders", order.id);
-                await updateDoc(orderRef, { adminViewed: true });
+                const collectionName = order.type === 'inventory' ? 'admin_notifications' : 'orders';
+                await updateDoc(doc(db, collectionName, order.id), { adminViewed: true });
             } catch (e) {
                 console.error("Error marking read", e);
             }
@@ -261,6 +275,15 @@ const AdminNotifications = ({ lang: propLang }) => {
 
     const handleOpenNotification = async (item) => {
         setIsOpen(false);
+        if (item.type === 'inventory') {
+            try {
+                await updateDoc(doc(db, 'admin_notifications', item.id), { adminViewed: true });
+            } catch (error) {
+                console.error('Error marking inventory notification as read', error);
+            }
+            window.dispatchEvent(new CustomEvent('admin-navigate', { detail: { view: 'inventory' } }));
+            return;
+        }
         if (item.type === 'order') {
             try {
                 await updateDoc(doc(db, 'orders', item.id), { adminViewed: true });
@@ -326,6 +349,7 @@ const AdminNotifications = ({ lang: propLang }) => {
         return txt.store_order;
     };
     const isUnreadOrder = (order) => order?.type === 'order' && ((order.status === 'new' && !order.adminViewed) || ((order.isPOS === true || order.isExternal === true) && order.adminViewed === false));
+    const isUnreadInventory = (item) => item?.type === 'inventory' && !item.adminViewed;
 
     // Helper to format time "2 days ago" etc
     const formatTimeAgo = (dateString) => {
@@ -451,11 +475,11 @@ const AdminNotifications = ({ lang: propLang }) => {
                                         <div
                                             key={item.id}
                                             onClick={() => { void handleOpenNotification(item); }}
-                                            className={`p-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new')) ? 'bg-blue-50/30' : ''}`}
+                                            className={`p-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'bg-blue-50/30' : ''}`}
                                         >
                                             <div className="shrink-0">
                                                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${isUnreadOrder(item) || item.status === 'new' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
-                                                    {item.type === 'order' && getOrderImage(item) ? <img src={getOrderImage(item)} alt="" className="h-full w-full rounded-lg object-cover" /> : item.type === 'order' ? <ShoppingBag size={18} /> : <MessageSquare size={18} />}
+                                                    {item.type === 'order' && getOrderImage(item) ? <img src={getOrderImage(item)} alt="" className="h-full w-full rounded-lg object-cover" /> : item.type === 'order' ? <ShoppingBag size={18} /> : item.type === 'inventory' ? <AlertTriangle size={18} /> : <MessageSquare size={18} />}
                                                 </div>
                                             </div>
                                             <div className="flex-1 min-w-0">
@@ -465,6 +489,11 @@ const AdminNotifications = ({ lang: propLang }) => {
                                                         <p className="break-words font-black">{getOrderProductLabel(item)}</p>
                                                         <p className="break-words">{txt.order_amount} <span dir="ltr" className="font-black">{formatOrderNotificationAmount(item)}</span></p>
                                                     </div>
+                                                ) : item.type === 'inventory' ? (
+                                                    <div className="mb-1 text-sm font-bold leading-6 text-gray-800 dark:text-white">
+                                                        <p className="break-words font-black">مخزون منخفض ⚠️</p>
+                                                        <p className="break-words">{item.productName || 'منتج'} — الكمية المتبقية: {Number(item.quantity || 0)}</p>
+                                                    </div>
                                                 ) : (
                                                     <p className="text-sm font-bold text-gray-800 dark:text-white mb-1">
                                                         رسالة جديدة من: <span className="text-blue-600">{item.name}</span>
@@ -472,7 +501,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                                                 )}
                                                 <div className="flex justify-between items-center">
                                                     <span className="text-[10px] bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded text-gray-500 font-mono">
-                                                        {item.type === 'order' ? item.orderId : (item.subject || 'بدون موضوع')}
+                                                        {item.type === 'order' ? item.orderId : item.type === 'inventory' ? item.productId : (item.subject || 'بدون موضوع')}
                                                     </span>
                                                     <span className="text-xs text-gray-400 flex items-center gap-1">
                                                         <Clock size={10} />

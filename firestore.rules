@@ -163,6 +163,11 @@ service cloud.firestore {
     match /admins/{document=**} {
       allow read, write: if isAdmin();
     }
+    // Inventory push events are also kept for the administrator's in-dashboard bell.
+    match /admin_notifications/{notificationId} {
+      allow create: if isAdmin() || isPOSWorker();
+      allow read, update, delete: if isAdmin();
+    }
     // Browser push subscriptions belong to the admin dashboard only. The
     // server-side sender needs to enumerate these records without exposing any
     // storefront data, while only authenticated administrators may write them.
