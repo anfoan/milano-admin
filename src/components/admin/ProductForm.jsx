@@ -637,6 +637,22 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                     sizeStocks: sizeStocks,
                     createdAt: serverTimestamp(),
                 });
+                const createdProduct = {
+                    id: newDoc.id,
+                    ...finalData,
+                    variants,
+                    sizeStocks,
+                };
+                try {
+                    const cachedProducts = JSON.parse(safeLocalGet('milano_admin_products_cache') || '[]');
+                    const cacheItems = Array.isArray(cachedProducts)
+                        ? [...cachedProducts.filter(product => product.id !== newDoc.id), createdProduct]
+                        : [createdProduct];
+                    safeLocalSet('milano_admin_products_cache', JSON.stringify(cacheItems));
+                } catch (cacheError) {
+                    console.warn('Could not refresh product-list cache:', cacheError);
+                }
+                window.dispatchEvent(new CustomEvent('admin-product-created', { detail: createdProduct }));
 
                 // Notify Google Indexing API for NEW product
                 try {

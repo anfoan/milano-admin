@@ -141,6 +141,17 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
     useEffect(() => {
         let cancelled = false;
         let unsubscribeProducts = () => {};
+        const handleProductCreated = (event) => {
+            const createdProduct = event.detail;
+            if (!createdProduct?.id) return;
+            setProducts(previousProducts => {
+                if (previousProducts.some(product => product.id === createdProduct.id)) return previousProducts;
+                const nextProducts = [...previousProducts, createdProduct];
+                safeLocalSet('milano_admin_products_cache', JSON.stringify(nextProducts));
+                return nextProducts;
+            });
+        };
+        window.addEventListener('admin-product-created', handleProductCreated);
         const fetchData = async () => {
             setLoading(true);
             try {
@@ -179,6 +190,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
         return () => {
             cancelled = true;
             unsubscribeProducts();
+            window.removeEventListener('admin-product-created', handleProductCreated);
         };
     }, []);
 
