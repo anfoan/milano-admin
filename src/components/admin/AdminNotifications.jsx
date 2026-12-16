@@ -1,9 +1,9 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Bell, Check, ShoppingBag, Clock, MessageSquare, AlertTriangle, X } from 'lucide-react';
+import { Bell, Check, ShoppingBag, Clock, MessageSquare, AlertTriangle, Trash2, X } from 'lucide-react';
 import { db, auth } from '../../lib/firebase';
 import { safeLocalGet, safeLocalSet, safeSessionGet } from '../../lib/safeStorage';
 import { signInAnonymously } from 'firebase/auth';
-import { collection, query, where, orderBy, onSnapshot, limit, updateDoc, doc } from 'firebase/firestore';
+import { collection, query, where, orderBy, onSnapshot, limit, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 // eslint-disable-next-line no-unused-vars -- motion is used as <motion.div> in JSX
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -172,7 +172,7 @@ const AdminNotifications = ({ lang: propLang }) => {
         // Separate listener for the full list (to keep logic clean)
         const fullOrdersQ = query(collection(db, "orders"), orderBy("createdAt", "desc"));
         const unsubscribeFullOrders = onSnapshot(fullOrdersQ, (snap) => {
-             const orders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+             const orders = snap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(order => !order.adminNotificationDeleted);
              setOrderNotifications(orders);
              orders.filter(order => order.inventorySyncPending || order.couponUsagePending).forEach(order => {
                  if (pendingSyncIdsRef.current.has(order.id)) return;
@@ -190,7 +190,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                 type: 'inventory',
                 ...doc.data()
             }));
-            setInventoryNotifications(inventoryItems);
+            setInventoryNotifications(inventoryItems.filter(item => !item.adminNotificationDeleted));
 
             // Play the alert only for an inventory event received after the initial load.
             const latestInventory = inventoryItems[0];
@@ -218,7 +218,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                 id: doc.id,
                 type: 'message',
                 ...doc.data()
-            }));
+            })).filter(message => !message.adminNotificationDeleted);
             setMessageNotifications(messages);
         });
 
@@ -302,6 +302,20 @@ const AdminNotifications = ({ lang: propLang }) => {
             window.dispatchEvent(new CustomEvent('admin-navigate', { detail: { view: 'order-details', data: item } }));
         } else {
             window.dispatchEvent(new CustomEvent('admin-navigate', { detail: { view: 'admin-chat', chatId: item.id } }));
+        }
+    };
+
+    const handleDeleteNotification = async (event, item) => {
+        event.stopPropagation();
+        try {
+            if (item.type === 'inventory') {
+                await deleteDoc(doc(db, 'admin_notifications', item.id));
+            } else {
+                const collectionName = item.type === 'order' ? 'orders' : 'contact_messages';
+                await updateDoc(doc(db, collectionName, item.id), { adminNotificationDeleted: true });
+            }
+        } catch (error) {
+            console.error('Error deleting dashboard notification', error);
         }
     };
 
@@ -492,7 +506,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                                         <div
                                             key={item.id}
                                             onClick={() => { void handleOpenNotification(item); }}
-                                            className={`p-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'bg-blue-50/30' : ''}`}
+                                            className={`relative p-4 pl-14 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'bg-blue-50/30' : ''}`}
                                         >
                                             <div className="shrink-0">
                                                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${isUnreadOrder(item) || isUnreadInventory(item) || item.status === 'new' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
@@ -514,6 +528,15 @@ const AdminNotifications = ({ lang: propLang }) => {
                                                     ) : item.type === 'order' ? <ShoppingBag size={18} /> : item.type === 'inventory' ? <AlertTriangle size={18} /> : <MessageSquare size={18} />}
                                                 </div>
                                             </div>
+                                            <button
+                                                type="button"
+                                                aria-label={lang === 'ar' ? 'حذف الإشعار' : 'Delete notification'}
+                                                title={lang === 'ar' ? 'حذف الإشعار' : 'Delete notification'}
+                                                onClick={(event) => { void handleDeleteNotification(event, item); }}
+                                                className="absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-red-100 text-red-600 transition-colors hover:bg-red-600 hover:text-white dark:bg-red-500/15 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white"
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
                                             <div className="flex-1 min-w-0">
                                                 {item.type === 'order' ? (
                                                     <div className="mb-1 text-sm font-bold leading-6 text-gray-800 dark:text-white">
