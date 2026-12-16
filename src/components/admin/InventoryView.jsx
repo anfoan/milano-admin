@@ -669,7 +669,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                                     const costPrice = Number(product.costPrice || 0);
                                     const sellPrice = Number(product.price || 0);
                                     const discountedSellPrice = Number(product.priceAfterDiscount ?? sellPrice);
-                                    const hasSellDiscount = Number(product.discount || 0) > 0 && discountedSellPrice < sellPrice;
+                                    const hasSellDiscount = product.priceAfterDiscount !== undefined && product.priceAfterDiscount !== null && discountedSellPrice < sellPrice;
                                     const stock = Number(product.stock || 0);
                                     const sizeVariant = product.variants?.find(v => v.type === 'size');
                                     const sizeValues = sizeVariant?.values || [];
