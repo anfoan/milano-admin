@@ -343,6 +343,7 @@ const AdminNotifications = ({ lang: propLang }) => {
         if (!size) return productName;
         return `${productName} : ${lang === 'ar' ? 'مقاس' : 'Size'} ${size}`;
     };
+    const getNotificationImage = (item) => item?.type === 'inventory' ? (item.image || '') : getOrderImage(item);
     const getOrderSourceLabel = (order) => {
         if (order?.isExternal === true || order?.source === 'external') return txt.external_order;
         if (order?.isPOS === true || order?.source === 'pos') return txt.pos_order;
@@ -478,8 +479,23 @@ const AdminNotifications = ({ lang: propLang }) => {
                                             className={`p-4 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'bg-blue-50/30' : ''}`}
                                         >
                                             <div className="shrink-0">
-                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${isUnreadOrder(item) || item.status === 'new' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
-                                                    {item.type === 'order' && getOrderImage(item) ? <img src={getOrderImage(item)} alt="" className="h-full w-full rounded-lg object-cover" /> : item.type === 'order' ? <ShoppingBag size={18} /> : item.type === 'inventory' ? <AlertTriangle size={18} /> : <MessageSquare size={18} />}
+                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${isUnreadOrder(item) || isUnreadInventory(item) || item.status === 'new' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
+                                                    {getNotificationImage(item) ? (
+                                                        <>
+                                                            <img
+                                                                src={getNotificationImage(item)}
+                                                                alt=""
+                                                                className="h-full w-full rounded-lg object-cover"
+                                                                onError={(event) => {
+                                                                    event.currentTarget.style.display = 'none';
+                                                                    event.currentTarget.nextElementSibling?.classList.remove('hidden');
+                                                                }}
+                                                            />
+                                                            <span data-notification-fallback className="hidden">
+                                                                {item.type === 'order' ? <ShoppingBag size={18} /> : <AlertTriangle size={18} />}
+                                                            </span>
+                                                        </>
+                                                    ) : item.type === 'order' ? <ShoppingBag size={18} /> : item.type === 'inventory' ? <AlertTriangle size={18} /> : <MessageSquare size={18} />}
                                                 </div>
                                             </div>
                                             <div className="flex-1 min-w-0">
@@ -500,9 +516,11 @@ const AdminNotifications = ({ lang: propLang }) => {
                                                     </p>
                                                 )}
                                                 <div className="flex justify-between items-center">
-                                                    <span className="text-[10px] bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded text-gray-500 font-mono">
-                                                        {item.type === 'order' ? item.orderId : item.type === 'inventory' ? item.productId : (item.subject || 'بدون موضوع')}
-                                                    </span>
+                                                    {item.type !== 'inventory' && (
+                                                        <span className="text-[10px] bg-gray-100 dark:bg-white/10 px-2 py-0.5 rounded text-gray-500 font-mono">
+                                                            {item.type === 'order' ? item.orderId : (item.subject || 'بدون موضوع')}
+                                                        </span>
+                                                    )}
                                                     <span className="text-xs text-gray-400 flex items-center gap-1">
                                                         <Clock size={10} />
                                                         {formatTimeAgo(item.createdAt?.toDate ? item.createdAt.toDate() : (item.date || new Date()))}
