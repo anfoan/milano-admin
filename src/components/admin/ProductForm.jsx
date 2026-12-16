@@ -1060,7 +1060,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                                         </button>
                                         <input
                                             type="text"
-                                            dir="ltr"
+                                            dir="rtl"
                                             value={toEnglishDigits(v)}
                                             onChange={(e) => renameVariantValue(i, e.target.value)}
                                             className="w-full text-center bg-transparent text-sm font-black text-gray-800 dark:text-white mt-1 outline-none border-b border-transparent focus:border-blue-500"
