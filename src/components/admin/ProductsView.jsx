@@ -23,7 +23,7 @@ const readProductsCache = (key) => {
     }
 };
 
-const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSettings, searchQuery, setSearchQuery }) => {
+const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSettings }) => {
     const t = {
         ar: {
             search_cat_placeholder: 'بحث عن قسم...',
@@ -126,7 +126,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
     const [selectedCategory, setSelectedCategory] = useState(initialCategory);
     const [products, setProducts] = useState(() => readProductsCache('milano_admin_products_cache'));
     const [loading, setLoading] = useState(() => readProductsCache('milano_admin_categories_cache').length === 0);
-    // searchQuery state is now handled via props from AdminDashboard
+    const [productsSearchQuery, setProductsSearchQuery] = useState('');
     const [isAddingCategory, setIsAddingCategory] = useState(false);
     const [newCategoryName, setNewCategoryName] = useState('');
     const [editingCategory, setEditingCategory] = useState(null);
@@ -477,8 +477,8 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                         <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-3.5 text-gray-400`} size={20} />
                         <input
                             type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            value={productsSearchQuery}
+                            onChange={(e) => setProductsSearchQuery(e.target.value)}
                             className={`w-full bg-white border border-gray-100 rounded-xl py-3.5 ${isRTL ? 'pr-12 pl-4' : 'pl-12 pr-4'} outline-none focus:border-blue-500 font-bold text-gray-900 shadow-sm`}
                             placeholder={txt.search_cat_placeholder}
                         />
@@ -526,7 +526,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
 
                 <div className="space-y-3">
                     {categories
-                        .filter(c => c.name && c.name.includes(searchQuery))
+                        .filter(c => c.name && c.name.includes(productsSearchQuery))
                         .sort((a, b) => {
                             if (sortOrder === 'newest') return -1;
                             if (sortOrder === 'oldest') return 1;
@@ -725,13 +725,13 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
     // Product Grid View (Matching Image 1)
     const filteredProducts = products.filter(p => {
         const matchesCategory = p.category === selectedCategory;
-        const searchLower = searchQuery ? String(searchQuery).toLowerCase() : '';
+        const searchLower = productsSearchQuery ? String(productsSearchQuery).toLowerCase() : '';
 
         const nameMatch = p.name && String(p.name).toLowerCase().includes(searchLower);
         const codeMatch = p.code && String(p.code).toLowerCase().includes(searchLower);
         const idMatch = p.id && String(p.id).toLowerCase().includes(searchLower);
 
-        const matchesSearch = !searchQuery || nameMatch || codeMatch || idMatch;
+        const matchesSearch = !productsSearchQuery || nameMatch || codeMatch || idMatch;
 
         return matchesCategory && matchesSearch;
     });
@@ -761,8 +761,8 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                             </button>
                             <input
                                 type="text"
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
+                                value={productsSearchQuery}
+                                onChange={(e) => setProductsSearchQuery(e.target.value)}
                                 placeholder={txt.search_prod_placeholder}
                                 className={`w-full md:w-96 bg-white border border-gray-200 rounded-xl py-3 ${isRTL ? 'pr-10 pl-20 text-right' : 'pl-10 pr-20 text-left'} outline-none focus:border-blue-500 font-bold text-gray-900 placeholder-gray-400`}
                             />

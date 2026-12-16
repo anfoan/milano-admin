@@ -45,7 +45,7 @@ const toEnglishDigits = (value) => String(value ?? '').replace(/[٠-٩۰-۹]/g, 
     return String(code >= 0x6f0 ? code - 0x6f0 : code - 0x660);
 });
 
-const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQuery }) => {
+const InventoryView = ({ lang = 'ar', generalSettings }) => {
     const t = {
         ar: {
             add_stock: 'إضافة مخزون جديد',
@@ -159,6 +159,7 @@ const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQue
     const [editingId, setEditingId] = useState(null);
     const [tempStock, setTempStock] = useState('');
     const [tempSizeStocks, setTempSizeStocks] = useState({});
+    const [inventorySearchQuery, setInventorySearchQuery] = useState('');
 
     useEffect(() => {
         const q = query(collection(db, "products"));
@@ -359,9 +360,9 @@ const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQue
     }, [products, sortBy, manualOrder]);
 
     const filteredItems = sortedProducts.filter(p => {
-        const matchesSearch = (p.name?.toLowerCase() || '').includes((searchQuery || '').toLowerCase()) ||
-            (p.code?.toLowerCase() || '').includes((searchQuery || '').toLowerCase()) ||
-            (p.id?.toLowerCase() || '').includes((searchQuery || '').toLowerCase());
+        const matchesSearch = (p.name?.toLowerCase() || '').includes((inventorySearchQuery || '').toLowerCase()) ||
+            (p.code?.toLowerCase() || '').includes((inventorySearchQuery || '').toLowerCase()) ||
+            (p.id?.toLowerCase() || '').includes((inventorySearchQuery || '').toLowerCase());
         if (!matchesSearch) return false;
         if (filter === 'out') return Number(p.stock || 0) <= 0;
         if (filter === 'near') return Number(p.stock || 0) > 0 && Number(p.stock || 0) <= 5;
@@ -460,8 +461,8 @@ const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQue
                         <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-2.5 text-gray-400`} size={18} />
                         <input
                             type="search"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
+                            value={inventorySearchQuery}
+                            onChange={(e) => setInventorySearchQuery(e.target.value)}
                             placeholder={txt.search_placeholder}
                             className={`w-full bg-white border border-gray-200 rounded-xl py-2.5 ${isRTL ? 'pr-12 pl-20' : 'pl-12 pr-20'} outline-none focus:border-blue-500 font-bold text-sm shadow-sm text-gray-900 placeholder-gray-400`}
                         />
