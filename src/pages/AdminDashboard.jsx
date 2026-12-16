@@ -404,6 +404,8 @@ const AdminDashboard = () => {
         if (tab === 'product-list') setProductReturnCategory(null);
         rememberTab(tab);
         setActiveTab(tab);
+        // Search text belongs to the currently active section only.
+        setGlobalSearch('');
         // A drawer should never remain layered over the newly selected view on phone/tablet.
         if (window.innerWidth < 1280) setIsSidebarOpen(false);
     };

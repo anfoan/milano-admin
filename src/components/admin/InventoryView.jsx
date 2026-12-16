@@ -6,7 +6,7 @@ import {
     ChevronDown, ChevronUp, Save, ArrowUpDown, ClipboardList, GripVertical
 } from 'lucide-react';
 import { db } from '../../lib/firebase';
-import { collection, query, getDocs, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { getLocalizedCurrency } from '../../lib/currencyUtils';
 import { getSizeStocksTotal } from '../../lib/stockUtils';
 import { safeSessionGet, safeSessionSet, safeJsonParse } from '../../lib/safeStorage';
@@ -161,11 +161,10 @@ const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQue
     const [tempSizeStocks, setTempSizeStocks] = useState({});
 
     useEffect(() => {
-        const fetchProducts = async () => {
+        const q = query(collection(db, "products"));
+        const unsubscribe = onSnapshot(q, async (snapshot) => {
             try {
-                const q = query(collection(db, "products"));
-                const querySnapshot = await getDocs(q);
-                const items = querySnapshot.docs.map(doc => ({
+                const items = snapshot.docs.map(doc => ({
                     id: doc.id,
                     ...doc.data()
                 }));
@@ -222,8 +221,12 @@ const InventoryView = ({ lang = 'ar', generalSettings, searchQuery, setSearchQue
             } finally {
                 setLoading(false);
             }
-        };
-        fetchProducts();
+        }, (err) => {
+            console.error("Error listening to inventory:", err);
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
     }, []);
 
     const updateStock = async (id, newStock) => {
