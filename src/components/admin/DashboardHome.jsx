@@ -192,6 +192,7 @@ const DashboardHome = ({ onViewOrder, setActiveTab, lang, generalSettings }) => 
     const [showQrModal, setShowQrModal] = useState(false);
 
     const productCostMapRef = useRef({});
+    const latestOrdersSnapshotRef = useRef(0);
 
     const calculateOrderNetProfit = (order) => {
         const costMap = productCostMapRef.current;
@@ -242,6 +243,7 @@ const DashboardHome = ({ onViewOrder, setActiveTab, lang, generalSettings }) => 
         }, 8000);
 
         const unsubscribeOrders = onSnapshot(q, async (snapshot) => {
+            const snapshotVersion = ++latestOrdersSnapshotRef.current;
             clearTimeout(safetyTimer);
             try {
                 const ordersData = snapshot.docs.map(doc => {
@@ -309,6 +311,10 @@ const DashboardHome = ({ onViewOrder, setActiveTab, lang, generalSettings }) => 
                         calculatedLowStock++;
                     }
                 });
+
+                // Product loading is asynchronous. Ignore an older snapshot if
+                // a newer orders snapshot (for example after deletion) arrived.
+                if (snapshotVersion !== latestOrdersSnapshotRef.current) return;
 
                 setRealOrders(ordersData);
 
