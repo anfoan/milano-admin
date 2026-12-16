@@ -403,17 +403,24 @@ const AdminNotifications = ({ lang: propLang }) => {
                             }}
                             className="bg-white dark:bg-[#1c1c1e] border-2 border-[#10b981] shadow-[0_20px_50px_rgba(16,185,129,0.2)] rounded-2xl p-4 flex items-center gap-4 cursor-pointer active:scale-95 transition-transform"
                         >
-                            <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${activeToast.type === 'order' ? 'bg-[#10b981]/10 text-[#10b981]' : 'bg-blue-100 text-blue-600'}`}>
-                                {activeToast.type === 'order' && getOrderImage(activeToast) ? <img src={getOrderImage(activeToast)} alt="" className="h-full w-full rounded-lg object-cover" /> : activeToast.type === 'order' ? <ShoppingBag size={24} className="animate-bounce" /> : <MessageSquare size={24} className="animate-pulse" />}
+                            <div className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${activeToast.type === 'order' ? 'bg-[#10b981]/10 text-[#10b981]' : activeToast.type === 'inventory' ? 'bg-blue-100 text-blue-600' : 'bg-blue-100 text-blue-600'}`}>
+                                {getNotificationImage(activeToast) ? (
+                                    <img src={getNotificationImage(activeToast)} alt="" className="h-full w-full rounded-lg object-cover" />
+                                ) : activeToast.type === 'order' ? <ShoppingBag size={24} className="animate-bounce" /> : activeToast.type === 'inventory' ? <AlertTriangle size={24} className="animate-pulse" /> : <MessageSquare size={24} className="animate-pulse" />}
                             </div>
                             <div className="flex-1 min-w-0 text-start">
                                 <h4 className="font-black text-gray-900 dark:text-white text-sm">
-                                    {activeToast.type === 'order' ? (lang === 'ar' ? 'طلب جديد وصل! 🎉' : 'New Order! 🎉') : (lang === 'ar' ? 'رسالة جديدة ✉️' : 'New Message ✉️')}
+                                    {activeToast.type === 'order' ? getOrderSourceLabel(activeToast) : activeToast.type === 'inventory' ? 'مخزون منخفض ⚠️' : (lang === 'ar' ? 'رسالة جديدة ✉️' : 'New Message ✉️')}
                                 </h4>
                                 {activeToast.type === 'order' ? (
                                     <div className="text-xs text-gray-500">
-                                        <p className="truncate font-black text-gray-700 dark:text-gray-200">{getOrderProductName(activeToast)}</p>
-                                        <p className="truncate">{formatOrderNotificationAmount(activeToast)} - {activeToast.formData?.name || (lang === 'ar' ? 'زائر' : 'Guest')}</p>
+                                        <p className="truncate font-black text-gray-700 dark:text-gray-200">{activeToast.formData?.name || (lang === 'ar' ? 'زائر' : 'Guest')} — {activeToast.orderId || activeToast.id || ''}</p>
+                                        <p className="truncate">{getOrderProductLabel(activeToast)}</p>
+                                        <p className="truncate">{txt.order_amount} {formatOrderNotificationAmount(activeToast)}</p>
+                                    </div>
+                                ) : activeToast.type === 'inventory' ? (
+                                    <div className="text-xs text-gray-500">
+                                        <p className="truncate font-black text-gray-700 dark:text-gray-200">{activeToast.productName || 'منتج'} — الكمية المتبقية: {Number(activeToast.quantity || 0)}</p>
                                     </div>
                                 ) : (
                                     <p className="text-xs text-gray-500 truncate">{activeToast.name}: {activeToast.message?.substring(0, 30)}...</p>
