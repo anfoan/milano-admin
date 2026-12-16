@@ -17,8 +17,8 @@ const getCachedInventoryItems = () => {
     const cached = safeJsonParse(safeSessionGet(INVENTORY_CACHE_KEY), []);
     return Array.isArray(cached) ? cached : [];
 };
-const toInventoryCacheItems = items => items.map(({ id, name, code, mainImage, costPrice, price, stock, sizeStocks, variants, sortOrder }) => ({
-    id, name, code, mainImage, costPrice, price, stock, sizeStocks, variants, sortOrder
+const toInventoryCacheItems = items => items.map(({ id, name, code, mainImage, costPrice, price, priceAfterDiscount, discount, stock, sizeStocks, variants, sortOrder }) => ({
+    id, name, code, mainImage, costPrice, price, priceAfterDiscount, discount, stock, sizeStocks, variants, sortOrder
 }));
 
 const getInventorySizeSlots = (product) => {
@@ -668,6 +668,8 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                                 {filteredItems.map((product, idx) => {
                                     const costPrice = Number(product.costPrice || 0);
                                     const sellPrice = Number(product.price || 0);
+                                    const discountedSellPrice = Number(product.priceAfterDiscount ?? sellPrice);
+                                    const hasSellDiscount = Number(product.discount || 0) > 0 && discountedSellPrice < sellPrice;
                                     const stock = Number(product.stock || 0);
                                     const sizeVariant = product.variants?.find(v => v.type === 'size');
                                     const sizeValues = sizeVariant?.values || [];
@@ -780,9 +782,16 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                                                 <span className="text-[10px] text-gray-400 font-bold block text-center">{currency}</span>
                                             </td>
 
-                                            {/* Sell Price - larger */}
+                                            {/* Sell Price - show discounted price above the original price when an offer exists */}
                                             <td className="px-3 text-center align-middle">
-                                                <span className="text-sm font-black text-gray-900 dark:text-white print:text-[10px] block text-center">{sellPrice.toLocaleString()}</span>
+                                                {hasSellDiscount ? (
+                                                    <>
+                                                        <span className="text-sm font-black text-red-600 dark:text-red-400 print:text-[10px] block text-center">{discountedSellPrice.toLocaleString()}</span>
+                                                        <span className="mt-0.5 block text-xs font-bold text-gray-400 line-through print:text-[9px]">{sellPrice.toLocaleString()}</span>
+                                                    </>
+                                                ) : (
+                                                    <span className="text-sm font-black text-gray-900 dark:text-white print:text-[10px] block text-center">{sellPrice.toLocaleString()}</span>
+                                                )}
                                                 <span className="text-[10px] text-gray-400 font-bold block text-center">{currency}</span>
                                             </td>
                                             {/* Total Sell (sell × stock) */}
