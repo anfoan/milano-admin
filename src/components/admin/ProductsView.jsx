@@ -756,7 +756,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                 <div className="flex gap-2 w-full md:w-auto">
                     <div className="flex-1 md:flex-none w-full md:w-auto">
                         <div className="relative flex items-center">
-                            <button className={`absolute ${isRTL ? 'left-1' : 'right-1'} top-1 bottom-1 bg-blue-500 text-white px-6 rounded-lg font-black text-sm hover:bg-blue-600 transition`}>
+                            <button type="button" className={`absolute ${isRTL ? 'left-1' : 'right-1'} top-1 bottom-1 bg-blue-500 text-white px-6 rounded-lg font-black text-sm hover:bg-blue-600 transition`}>
                                 {txt.search_btn}
                             </button>
                             <input

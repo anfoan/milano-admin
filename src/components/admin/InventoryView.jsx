@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Reorder } from 'framer-motion';
 import {
-    Search, Printer, Edit2, Trash2,
+    Search, Printer, Edit2, Trash2, X,
     CheckCircle, Package, Filter,
     ChevronDown, ChevronUp, Save, ArrowUpDown, ClipboardList, GripVertical
 } from 'lucide-react';
@@ -460,13 +460,21 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                     <div className="w-full md:flex-1 md:max-w-md relative">
                         <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-2.5 text-gray-400`} size={18} />
                         <input
-                            type="search"
+                            type="text"
                             value={inventorySearchQuery}
                             onChange={(e) => setInventorySearchQuery(e.target.value)}
                             placeholder={txt.search_placeholder}
                             className={`w-full bg-white border border-gray-200 rounded-xl py-2.5 ${isRTL ? 'pr-12 pl-20' : 'pl-12 pr-20'} outline-none focus:border-blue-500 font-bold text-sm shadow-sm text-gray-900 placeholder-gray-400`}
                         />
-                        <button className={`absolute ${isRTL ? 'left-1' : 'right-1'} top-1 h-8 px-4 bg-blue-500 text-white rounded-lg text-xs font-black shadow-md`}>{txt.search_btn}</button>
+                        <button
+                            type="button"
+                            aria-label={isRTL ? 'مسح البحث' : 'Clear search'}
+                            onClick={() => setInventorySearchQuery('')}
+                            className={`absolute ${isRTL ? 'left-[72px]' : 'right-[72px]'} top-1.5 h-7 w-7 flex items-center justify-center text-gray-500 hover:text-red-500 transition-colors`}
+                        >
+                            <X size={16} strokeWidth={3} />
+                        </button>
+                        <button type="button" className={`absolute ${isRTL ? 'left-1' : 'right-1'} top-1 h-8 px-4 bg-blue-500 text-white rounded-lg text-xs font-black shadow-md`}>{txt.search_btn}</button>
                     </div>
                     <div className="flex flex-wrap gap-2 items-center">
                         <button onClick={() => window.print()} className="order-2 px-6 py-2.5 bg-blue-600 text-white rounded-xl font-black text-sm flex items-center gap-2 hover:bg-blue-700 transition shadow-lg shadow-blue-200">
