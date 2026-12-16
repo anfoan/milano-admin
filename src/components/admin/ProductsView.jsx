@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence, Reorder } from 'framer-motion';
 import { db } from '../../lib/firebase';
-import { collection, query, getDocs, doc, deleteDoc, updateDoc, addDoc, serverTimestamp, increment } from 'firebase/firestore';
+import { collection, query, onSnapshot, getDocs, doc, deleteDoc, updateDoc, addDoc, serverTimestamp, increment } from 'firebase/firestore';
 import { uploadToCloudinary } from '../../services/uploadService';
 import { getLocalizedCurrency } from '../../lib/currencyUtils';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -139,35 +139,47 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
     const [categories, setCategories] = useState(() => readProductsCache('milano_admin_categories_cache'));
 
     useEffect(() => {
+        let cancelled = false;
+        let unsubscribeProducts = () => {};
         const fetchData = async () => {
             setLoading(true);
             try {
                 const qProd = query(collection(db, "products"));
                 const qCat = query(collection(db, "categories"));
-                // Load both collections at the same time; render categories as soon
-                // as their request completes instead of waiting for products first.
-                const productsPromise = getDocs(qProd).then(prodSnapshot => {
-                    const items = prodSnapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }));
-                    setProducts(items);
-                    safeLocalSet('milano_admin_products_cache', JSON.stringify(items));
+                // Keep the product list synchronized with inventory changes immediately.
+                const productsPromise = new Promise((resolve, reject) => {
+                    unsubscribeProducts = onSnapshot(qProd, prodSnapshot => {
+                        const items = prodSnapshot.docs.map(doc => ({
+                            id: doc.id,
+                            ...doc.data()
+                        }));
+                        if (!cancelled) {
+                            setProducts(items);
+                            safeLocalSet('milano_admin_products_cache', JSON.stringify(items));
+                        }
+                        resolve();
+                    }, reject);
                 });
                 const categoriesPromise = getDocs(qCat).then(catSnapshot => {
                     const fetchedCats = catSnapshot.docs.map(doc => ({ id: doc.id, name: doc.data().name, image: doc.data().image, order: doc.data().order }));
-                    setCategories(fetchedCats);
-                    safeLocalSet('milano_admin_categories_cache', JSON.stringify(fetchedCats));
+                    if (!cancelled) {
+                        setCategories(fetchedCats);
+                        safeLocalSet('milano_admin_categories_cache', JSON.stringify(fetchedCats));
+                    }
                 });
                 await Promise.all([productsPromise, categoriesPromise]);
             } catch (err) {
                 console.error("Error fetching data:", err);
             } finally {
-                setLoading(false);
+                if (!cancelled) setLoading(false);
             }
         };
 
         fetchData();
+        return () => {
+            cancelled = true;
+            unsubscribeProducts();
+        };
     }, []);
 
     const deleteCategory = async (e, catObj) => {
