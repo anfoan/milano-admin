@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
     if (body.product.quantity == null || String(body.product.quantity).trim() === '' || !Number.isFinite(quantity) || quantity < 0) {
       return json({ error: 'A valid non-negative stock quantity is required' }, 400);
     }
-    if (quantity > 4) return json({ ok: true, skipped: true }, 200);
+    if (quantity > 5) return json({ ok: true, skipped: true }, 200);
     payload = stockPayload({ ...body.product, productId: body.product.productId || body.product.id });
   } else {
     return json({ error: 'Unsupported push event' }, 400);
