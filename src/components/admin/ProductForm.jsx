@@ -153,6 +153,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                 category: '', description: '', mainImage: null, gallery: [],
                 hidden: false, order: ''
             });
+            setOrderManuallyEdited(false);
             setMainImagePreview(null);
             setVariants([
                 { type: 'size', name: txt.sizes, values: [] },
@@ -196,6 +197,8 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
 
     const [sizeStocks, setSizeStocks] = useState({});
     const sizeStockLimitRef = useRef(null);
+    const [productsForOrder, setProductsForOrder] = useState([]);
+    const [orderManuallyEdited, setOrderManuallyEdited] = useState(false);
 
     const [newSize, setNewSize] = useState('');
     const [newColor, setNewColor] = useState('#000000'); // Default black for picker
@@ -249,6 +252,40 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
         };
         fetchCategories();
     }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        const fetchProductsForOrder = async () => {
+            try {
+                const snapshot = await getDocs(query(collection(db, 'products')));
+                if (!cancelled) {
+                    setProductsForOrder(snapshot.docs.map(productDoc => ({ id: productDoc.id, ...productDoc.data() })));
+                }
+            } catch (error) {
+                console.error('Error fetching products for automatic order:', error);
+            }
+        };
+        fetchProductsForOrder();
+        return () => { cancelled = true; };
+    }, []);
+
+    const getNextOrderForCategory = (category) => {
+        if (!category) return '';
+        const categoryOrders = productsForOrder
+            .filter(product => product.category === category && product.id !== editingProduct?.id)
+            .map(product => Number(product.order))
+            .filter(order => Number.isFinite(order) && order > 0 && order < 999999);
+        return String((categoryOrders.length ? Math.max(...categoryOrders) : 0) + 1);
+    };
+
+    useEffect(() => {
+        if (!editingProduct && formData.category && !orderManuallyEdited) {
+            const nextOrder = getNextOrderForCategory(formData.category);
+            if (nextOrder && formData.order !== nextOrder) {
+                setFormData(previous => ({ ...previous, order: nextOrder }));
+            }
+        }
+    }, [formData.category, productsForOrder, editingProduct, orderManuallyEdited]);
 
     // Handle Edit Mode
     useEffect(() => {
@@ -831,6 +868,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                                 <input
                                     value={formData.order}
                                     onChange={(e) => {
+                                        setOrderManuallyEdited(true);
                                         setFormData({ ...formData, order: toEnglishDigits(e.target.value) });
                                         if (errors.order) setErrors({ ...errors, order: false });
                                     }}
@@ -854,7 +892,9 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                                                 <select
                                                     value={formData.category}
                                                     onChange={(e) => {
-                                                        setFormData({ ...formData, category: e.target.value });
+                                                        const category = e.target.value;
+                                                        setOrderManuallyEdited(false);
+                                                        setFormData({ ...formData, category, order: getNextOrderForCategory(category) });
                                                         if (errors.category) setErrors({ ...errors, category: false });
                                                     }}
                                                     className={`w-full bg-white border ${errors.category ? 'border-red-500 bg-red-50/30' : 'border-gray-200'} rounded-xl py-4 px-4 outline-none focus:border-blue-500 font-bold text-gray-900 transition-all`}
