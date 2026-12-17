@@ -13,6 +13,32 @@ import { safeSessionGet, safeSessionSet, safeJsonParse } from '../../lib/safeSto
 import { notifyAdminOfInventoryChanges } from '../../lib/pushEvent';
 
 const INVENTORY_CACHE_KEY = 'milano_admin_inventory_snapshot_v1';
+const getInventoryImageUrl = (url, width = 176) => {
+    if (!url || typeof url !== 'string') return '/nav-logo.png';
+    try {
+        const parsed = new URL(url, window.location.href);
+        if (parsed.hostname.includes('res.cloudinary.com') && parsed.pathname.includes('/upload/')) {
+            const marker = '/upload/';
+            const remainder = parsed.pathname.split(marker)[1] || '';
+            const firstSegment = remainder.split('/')[0] || '';
+            const hasTransformation = firstSegment.includes('_') || firstSegment.includes(',');
+            parsed.pathname = hasTransformation
+                ? parsed.pathname.replace(`${marker}${firstSegment}/`, `${marker}f_auto,q_90,dpr_auto,w_${width}/`)
+                : parsed.pathname.replace(marker, `${marker}f_auto,q_90,dpr_auto,w_${width}/`);
+            return parsed.toString();
+        }
+        if (parsed.hostname.includes('images.unsplash.com')) {
+            parsed.searchParams.set('auto', 'format');
+            parsed.searchParams.set('fit', 'max');
+            parsed.searchParams.set('q', '90');
+            parsed.searchParams.set('w', String(width));
+            return parsed.toString();
+        }
+    } catch {
+        return url;
+    }
+    return url;
+};
 const getCachedInventoryItems = () => {
     const cached = safeJsonParse(safeSessionGet(INVENTORY_CACHE_KEY), []);
     return Array.isArray(cached) ? cached : [];
@@ -591,7 +617,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                                             <td className="px-3 py-3">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-10 h-10 bg-gray-50 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 no-print">
-                                                        <img src={product.mainImage || "/nav-logo.png"} width="40" height="40" loading="lazy" decoding="async" className="w-full h-full object-cover" alt={product.name} onError={(e) => e.target.src = "/nav-logo.png"} />
+                                                        <img src={getInventoryImageUrl(product.mainImage, 160)} width="40" height="40" loading="lazy" decoding="async" className="w-full h-full object-cover" alt={product.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/nav-logo.png"; }} />
                                                     </div>
                                                     <span className="text-sm font-black text-gray-800">{product.name}</span>
                                                 </div>
@@ -694,7 +720,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                                             <td className="px-3 py-2 translate-x-8">
                                                 <div className="flex items-center gap-3">
                                                     <div className="w-11 h-11 bg-gray-50 rounded-xl overflow-hidden border border-gray-100 shadow-inner flex-shrink-0 no-print">
-                                                        <img src={product.mainImage || "/nav-logo.png"} width="44" height="44" loading="lazy" decoding="async" className="w-full h-full object-cover" alt={product.name} onError={(e) => e.target.src = "/nav-logo.png"} />
+                                                        <img src={getInventoryImageUrl(product.mainImage, 176)} width="44" height="44" loading="lazy" decoding="async" className="w-full h-full object-cover" alt={product.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/nav-logo.png"; }} />
                                                     </div>
                                                     <img src={product.mainImage} className="hidden print:block print-report-img rounded-md border border-gray-50" onError={(e) => e.target.style.display = 'none'} />
                                                     <div className="flex flex-col">
