@@ -271,11 +271,10 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
 
     const getNextOrderForCategory = (category) => {
         if (!category) return '';
-        const categoryOrders = productsForOrder
+        const categoryProductCount = productsForOrder
             .filter(product => product.category === category && product.id !== editingProduct?.id)
-            .map(product => Number(product.order))
-            .filter(order => Number.isFinite(order) && order > 0 && order < 999999);
-        return String((categoryOrders.length ? Math.max(...categoryOrders) : 0) + 1);
+            .length;
+        return String(categoryProductCount + 1);
     };
 
     useEffect(() => {
@@ -565,7 +564,6 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
             costPrice: formData.costPrice,
             category: formData.category,
             mainImage: formData.mainImage,
-            order: formData.order
         };
 
         const missingFields = Object.entries(requiredFields)
@@ -587,7 +585,6 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                 costPrice: 'سعر التكلفة',
                 category: 'الكتالوج / القسم',
                 mainImage: 'صورة المنتج',
-                order: 'ترتيب المنتج'
             };
 
             const missingNames = missingFields.map(f => fieldNamesAr[f] || f).join('، ');
@@ -864,7 +861,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                                 {errors.costPrice && <p className="text-[10px] font-bold text-red-500 px-2 animate-in fade-in slide-in-from-top-1">سعر التكلفة مطلوب</p>}
                             </div>
                             <div className="space-y-2">
-                                <label className={`text-xs font-black ${errors.order ? 'text-red-500' : 'text-gray-600'} block ${isRTL ? 'mr-1' : 'ml-1'}`}>{txt.order_label} <span className="text-red-500 text-xl mx-1 font-black">*</span></label>
+                                <label className={`text-xs font-black ${errors.order ? 'text-red-500' : 'text-gray-600'} block ${isRTL ? 'mr-1' : 'ml-1'}`}>{txt.order_label}</label>
                                 <input
                                     value={formData.order}
                                     onChange={(e) => {
