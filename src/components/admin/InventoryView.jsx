@@ -176,6 +176,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
     const isRTL = lang === 'ar';
     const currency = getLocalizedCurrency(generalSettings?.currency || 'YER', lang);
     const [products, setProducts] = useState(() => getCachedInventoryItems());
+    const [categoryOrder, setCategoryOrder] = useState([]);
     const [loading, setLoading] = useState(() => getCachedInventoryItems().length === 0);
     const [filter, setFilter] = useState('all');
     const [sortBy, setSortBy] = useState('');
@@ -189,6 +190,14 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
 
     useEffect(() => {
         const q = query(collection(db, "products"));
+        const categoriesUnsubscribe = onSnapshot(collection(db, 'categories'), (snapshot) => {
+            const orderedCategoryNames = snapshot.docs
+                .map(categoryDoc => ({ name: String(categoryDoc.data().name || '').trim(), order: Number(categoryDoc.data().order) || 9999 }))
+                .filter(category => category.name)
+                .sort((a, b) => a.order - b.order)
+                .map(category => category.name);
+            setCategoryOrder(orderedCategoryNames);
+        }, (err) => console.error('Error listening to inventory categories:', err));
         const unsubscribe = onSnapshot(q, async (snapshot) => {
             try {
                 const items = snapshot.docs.map(doc => ({
@@ -253,7 +262,10 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
             setLoading(false);
         });
 
-        return () => unsubscribe();
+        return () => {
+            unsubscribe();
+            categoriesUnsubscribe();
+        };
     }, []);
 
     const updateStock = async (id, newStock) => {
@@ -381,9 +393,20 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
             case 'stock_desc': return [...products].sort((a, b) => Number(b.stock || 0) - Number(a.stock || 0));
             case 'price_asc': return [...products].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
             case 'price_desc': return [...products].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-            default: return manualOrder.length === products.length ? [...manualOrder] : [...products];
+            default: return [...products].sort((a, b) => {
+                const categoryIndexA = categoryOrder.indexOf(a.category);
+                const categoryIndexB = categoryOrder.indexOf(b.category);
+                const categoryRankA = categoryIndexA === -1 ? categoryOrder.length : categoryIndexA;
+                const categoryRankB = categoryIndexB === -1 ? categoryOrder.length : categoryIndexB;
+                if (categoryRankA !== categoryRankB) return categoryRankA - categoryRankB;
+
+                const productOrderA = Number(a.order) || 9999;
+                const productOrderB = Number(b.order) || 9999;
+                if (productOrderA !== productOrderB) return productOrderA - productOrderB;
+                return String(a.name || '').localeCompare(String(b.name || ''), 'ar');
+            });
         }
-    }, [products, sortBy, manualOrder]);
+    }, [products, sortBy, manualOrder, categoryOrder]);
 
     const filteredItems = sortedProducts.filter(p => {
         const matchesSearch = (p.name?.toLowerCase() || '').includes((inventorySearchQuery || '').toLowerCase()) ||
