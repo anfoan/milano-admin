@@ -506,7 +506,7 @@ const AdminNotifications = ({ lang: propLang }) => {
                                         <div
                                             key={item.id}
                                             onClick={() => { void handleOpenNotification(item); }}
-                                            className={`relative p-4 pl-14 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'mx-2 my-1 rounded-xl bg-gray-200/70 hover:bg-gray-200/70 dark:bg-gray-700/35 dark:hover:bg-gray-700/35' : 'hover:bg-gray-50 dark:hover:bg-white/5'}`}
+                                            className={`relative p-4 pl-14 transition-colors cursor-pointer flex gap-3 ${isRTL ? 'text-right' : 'text-left'} ${((item.type === 'order' && isUnreadOrder(item)) || (item.type === 'message' && item.status === 'new') || isUnreadInventory(item)) ? 'rounded-xl bg-gray-200/70 hover:bg-gray-200/70 dark:bg-gray-700/35 dark:hover:bg-gray-700/35' : 'hover:bg-gray-50 dark:hover:bg-white/5'}`}
                                         >
                                             <div className="shrink-0">
                                                 <div className={`w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden ${isUnreadOrder(item) || isUnreadInventory(item) || item.status === 'new' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
