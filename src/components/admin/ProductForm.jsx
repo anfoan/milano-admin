@@ -9,28 +9,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { db } from '../../lib/firebase';
 import {
     collection, addDoc, doc, updateDoc,
-    getDocs, query, serverTimestamp
+    getDocs, onSnapshot, query, serverTimestamp
 } from 'firebase/firestore';
 import { uploadToCloudinary } from '../../services/uploadService';
 import ImageCropper from './ImageCropper';
 import { useCurrency } from '../../context/CurrencyContext';
 import { safeLocalGet, safeLocalSet } from '../../lib/safeStorage';
-
-const CATEGORY_ORDER = [
-    'بواتي حبوب درجه اولى',
-    'بواتي طرح درجه اولى',
-    'فنايل نسخة اللاعبين',
-    'فنايل كلاسيك قديم',
-    'فنايل صوف تركي رياضيه',
-    'شباشب طبي رياضيه',
-    'شرابات رياضيه',
-    'كوافي صوف رياضيه',
-    'كوافي قطن شمسيه',
-    'فنايل قطن رسمي قلاب',
-    'فنايل قطن رسمي دائري',
-    'شناط يد للبواتي الرياضيه',
-    'كسارات رياضيه',
-];
 
 const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = 'ar' }) => {
     const { convertPrice } = useCurrency();
@@ -225,32 +209,27 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
         return normalized ? Number(normalized).toLocaleString('en-US') : '';
     };
 
-    // Fetch categories on mount
+    // Keep the category selector synchronized with the order saved in the categories list.
     useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                const q = query(collection(db, "categories"));
-                const querySnapshot = await getDocs(q);
-                const cats = querySnapshot.docs
-                    .map(doc => String(doc.data().name || '').trim())
-                    .filter(Boolean)
-                    .sort((a, b) => {
-                        const aIndex = CATEGORY_ORDER.indexOf(a);
-                        const bIndex = CATEGORY_ORDER.indexOf(b);
-                        const aRank = aIndex === -1 ? CATEGORY_ORDER.length : aIndex;
-                        const bRank = bIndex === -1 ? CATEGORY_ORDER.length : bIndex;
-                        return aRank - bRank;
-                    });
-                if (cats.length > 0) {
-                    setLocalCategories(cats);
-                } else {
-                    setLocalCategories([]);
-                }
-            } catch (error) {
-                console.error("Error fetching categories:", error);
-            }
-        };
-        fetchCategories();
+        const unsubscribe = onSnapshot(collection(db, "categories"), (snapshot) => {
+            const cats = snapshot.docs
+                .map(categoryDoc => ({
+                    name: String(categoryDoc.data().name || '').trim(),
+                    order: Number(categoryDoc.data().order)
+                }))
+                .filter(category => category.name)
+                .sort((a, b) => {
+                    const aOrder = Number.isFinite(a.order) && a.order > 0 ? a.order : Number.MAX_SAFE_INTEGER;
+                    const bOrder = Number.isFinite(b.order) && b.order > 0 ? b.order : Number.MAX_SAFE_INTEGER;
+                    return aOrder - bOrder;
+                })
+                .map(category => category.name);
+            setLocalCategories(cats);
+        }, (error) => {
+            console.error("Error listening to categories:", error);
+        });
+
+        return () => unsubscribe();
     }, []);
 
     useEffect(() => {
