@@ -744,7 +744,8 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-6 md:mb-8">
                 <div className="w-full md:w-auto flex items-center justify-between md:justify-start gap-4">
                     <button
-                        onClick={() => setView('categories')}
+                        type="button"
+                        onClick={(event) => { event.preventDefault(); setView('categories'); }}
                         className="flex items-center gap-2 text-gray-400 hover:text-blue-600 font-black transition-colors text-sm md:text-base"
                     >
                         <ChevronRight size={20} className={isRTL ? "" : "rotate-180"} />
