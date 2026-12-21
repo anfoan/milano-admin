@@ -24,7 +24,7 @@ const ProtectedAdminRoute = ({ children }) => {
 
     useEffect(() => {
         if (!introReady) return undefined;
-        const timer = window.setTimeout(() => setShowIntro(false), 2400);
+        const timer = window.setTimeout(() => setShowIntro(false), 7000);
         return () => window.clearTimeout(timer);
     }, [introReady]);
 
