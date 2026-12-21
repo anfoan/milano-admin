@@ -36,34 +36,6 @@ const ManualOrderView = lazy(() => import('../components/admin/ManualOrderView')
 const FooterSettingsView = lazy(() => import('../components/admin/FooterSettingsView'));
 const POSView = lazy(() => import('../components/admin/POSView'));
 const MerchantStoresView = lazy(() => import('../components/admin/MerchantStoresView'));
-const preloadAdminSections = [
-    () => import('../components/admin/SettingsView'),
-    () => import('../components/admin/AccountSettingsView'),
-    () => import('../components/admin/OrdersView'),
-    () => import('../components/admin/ProductsView'),
-    () => import('../components/admin/ProductForm'),
-    () => import('../components/admin/InventoryView'),
-    () => import('../components/admin/DashboardHome'),
-    () => import('../components/admin/ReviewsView'),
-    () => import('../components/admin/CouponsView'),
-    () => import('../components/admin/LimitedOffersView'),
-    () => import('../components/admin/PaymentsView'),
-    () => import('../components/admin/DeliveryView'),
-    () => import('../components/admin/ExpensesView'),
-    () => import('../components/admin/PurchasesView'),
-    () => import('../components/admin/FinancialReportsView'),
-    () => import('../components/admin/WalletView'),
-    () => import('../components/admin/CustomerAccountsView'),
-    () => import('../components/admin/InboxView'),
-    () => import('../components/admin/AdminChatView'),
-    () => import('../components/admin/OrderDetailsView'),
-    () => import('../components/admin/SocialMediaView'),
-    () => import('../components/admin/DesignView'),
-    () => import('../components/admin/ManualOrderView'),
-    () => import('../components/admin/FooterSettingsView'),
-    () => import('../components/admin/POSView'),
-    () => import('../components/admin/MerchantStoresView'),
-];
 import { Menu, Search, Bell, User, PanelRight, ArrowRightFromLine, Store, Settings, LogOut, ShoppingBag, MessageSquare, Wallet, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -80,9 +52,6 @@ const AdminDashboard = () => {
     }
     const initialTab = isWorker ? (workerAllowedTabs[0] || '') : 'overview';
     const [activeTab, setActiveTab] = useState(initialTab);
-    // Keep visited sections mounted so their Firestore listeners and local UI state
-    // survive navigation. This removes the loading/reconnect delay on every return.
-    const [visitedTabs, setVisitedTabs] = useState(() => initialTab ? [initialTab] : []);
     const [showRightPanel, setShowRightPanel] = useState(false); // Right Panel State
     const [showProfileMenu, setShowProfileMenu] = useState(false); // Profile Menu State
     const [settingsSection, setSettingsSection] = useState(null); // Settings Section State
@@ -100,27 +69,6 @@ const AdminDashboard = () => {
     const [searchResults, setSearchResults] = useState([]); // Search Results State
     const [isSearchFocused, setIsSearchFocused] = useState(false); // Search Focus State
     const [searchIndex, setSearchIndex] = useState({ products: [], orders: [] }); // Data Index
-
-    // Warm lazy section chunks after the first paint so switching sections does not wait for a new import.
-    useEffect(() => {
-        let cancelled = false;
-        const warmSections = () => {
-            if (cancelled) return;
-            preloadAdminSections.forEach(load => load().catch(() => {}));
-        };
-        if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-            const idleId = window.requestIdleCallback(warmSections, { timeout: 1200 });
-            return () => {
-                cancelled = true;
-                window.cancelIdleCallback?.(idleId);
-            };
-        }
-        const timerId = window.setTimeout(warmSections, 500);
-        return () => {
-            cancelled = true;
-            window.clearTimeout(timerId);
-        };
-    }, []);
 
     // Periodically repair only aggregate stock/size inconsistencies while the
     // authenticated admin dashboard is open. POS workers do not run maintenance.
@@ -391,10 +339,6 @@ const AdminDashboard = () => {
         }
     };
 
-    const rememberTab = (tab) => {
-        if (!tab) return;
-        setVisitedTabs(previous => previous.includes(tab) ? previous : [...previous, tab]);
-    };
     const handleTabChange = (tab) => {
         if (!tab || tab === activeTab) {
             if (window.innerWidth < 1280) setIsSidebarOpen(false);
@@ -402,7 +346,6 @@ const AdminDashboard = () => {
         }
         if (tab === 'settings') setSettingsSection(null);
         if (tab === 'product-list') setProductReturnCategory(null);
-        rememberTab(tab);
         setActiveTab(tab);
         // Search text belongs to the currently active section only.
         setGlobalSearch('');
@@ -413,20 +356,17 @@ const AdminDashboard = () => {
     const handleEditProduct = (product) => {
         setEditingProduct(product);
         setProductReturnCategory(product?.category || null);
-        rememberTab('add-product');
         setActiveTab('add-product');
     };
 
     const handleViewOrder = (order, edit = false) => {
         setSelectedOrder(order);
         setIsEditMode(edit);
-        rememberTab('order-details');
         setActiveTab('order-details');
     };
 
     const handleOpenChat = (chatId) => {
         setSelectedChatId(chatId);
-        rememberTab('admin-chat');
         setActiveTab('admin-chat');
     };
     // Keep the global notification navigation listener after its handlers are defined.
@@ -684,11 +624,7 @@ const AdminDashboard = () => {
                 {/* View Content (Scrollable) */}
                 <main className={`flex-1 min-w-0 overflow-y-auto px-3 sm:px-4 lg:px-8 xl:px-10 relative ${activeTab === 'wallet' ? 'pt-0' : 'pt-3 lg:pt-4'}`}>
                     <Suspense fallback={<div className="flex min-h-[260px] items-center justify-center rounded-[28px] bg-white/80 text-sm font-black text-slate-400 shadow-sm dark:bg-white/5">جاري تحميل القسم...</div>}>
-                        {visitedTabs.map(tab => (
-                            <div key={tab} className={tab === activeTab ? 'block' : 'hidden'} aria-hidden={tab !== activeTab}>
-                                {renderView(tab)}
-                            </div>
-                        ))}
+                        {renderView(activeTab)}
                     </Suspense>
                 </main>
             </div>
