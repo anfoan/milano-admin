@@ -524,7 +524,7 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="admin-dashboard-root min-h-screen min-w-0 bg-[#f8f9fa] dark:bg-[#0a0a0b] flex font-['Cairo'] overflow-x-clip transition-colors duration-300" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="admin-dashboard-root min-h-screen min-w-0 bg-[#f8f9fa] dark:bg-[radial-gradient(circle_at_50%_0%,#172554_0%,#05070b_42%,#000000_100%)] flex font-['Cairo'] overflow-x-clip transition-colors duration-300" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
             {/* Sidebar: overlay drawer through iPad widths, fixed rail on large desktops. */}
                 <div className={`fixed inset-y-0 ${lang === 'ar' ? 'right-0' : 'left-0'} z-50 xl:relative transition-[width] duration-300 transform no-print ${isSidebarOpen ? 'w-72' : 'w-0 overflow-hidden'}`}>
                 <Sidebar
