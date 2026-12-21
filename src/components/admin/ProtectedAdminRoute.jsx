@@ -58,7 +58,7 @@ const ProtectedAdminRoute = ({ children }) => {
                     </div>
                     <h1 className="text-3xl font-black tracking-tight text-white">ميلانو</h1>
                     <p className="mt-2 text-sm font-bold text-blue-100">جاري تجهيز لوحة التحكم</p>
-                    <div className="mt-7 h-1.5 w-28 overflow-hidden rounded-full bg-white/15" dir="ltr">
+                    <div className="mt-7 h-1.5 w-28 overflow-hidden rounded-full bg-white/15" dir="rtl">
                         <div className="h-full w-0 rounded-full bg-blue-300" style={{ animation: 'milanoIntroProgress 10s linear forwards' }} />
                     </div>
                 </div>
