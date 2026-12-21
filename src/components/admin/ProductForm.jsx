@@ -610,25 +610,27 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                 // Keep the product-list cache in sync before returning to the list.
                 // Firestore remains the source of truth; this only removes the stale
                 // cached card while the list is being mounted again.
-                try {
-                    const cachedProducts = JSON.parse(safeLocalGet('milano_admin_products_cache') || '[]');
-                    const updatedProduct = {
-                        ...editingProduct,
-                        ...finalData,
-                        variants,
-                        sizeStocks: cleanedSizeStocks,
-                        id: editingProduct.id,
-                    };
-                    const cacheItems = Array.isArray(cachedProducts)
-                        ? cachedProducts.map(product => product.id === editingProduct.id ? updatedProduct : product)
-                        : [];
-                    if (!cacheItems.some(product => product.id === editingProduct.id)) {
-                        cacheItems.push(updatedProduct);
+                window.setTimeout(() => {
+                    try {
+                        const cachedProducts = JSON.parse(safeLocalGet('milano_admin_products_cache') || '[]');
+                        const updatedProduct = {
+                            ...editingProduct,
+                            ...finalData,
+                            variants,
+                            sizeStocks: cleanedSizeStocks,
+                            id: editingProduct.id,
+                        };
+                        const cacheItems = Array.isArray(cachedProducts)
+                            ? cachedProducts.map(product => product.id === editingProduct.id ? updatedProduct : product)
+                            : [];
+                        if (!cacheItems.some(product => product.id === editingProduct.id)) {
+                            cacheItems.push(updatedProduct);
+                        }
+                        safeLocalSet('milano_admin_products_cache', JSON.stringify(cacheItems));
+                    } catch (cacheError) {
+                        console.warn('Could not refresh product-list cache:', cacheError);
                     }
-                    safeLocalSet('milano_admin_products_cache', JSON.stringify(cacheItems));
-                } catch (cacheError) {
-                    console.warn('Could not refresh product-list cache:', cacheError);
-                }
+                }, 0);
 
                 // Notify Google Indexing API
                 try {
@@ -656,15 +658,17 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                     variants,
                     sizeStocks,
                 };
-                try {
-                    const cachedProducts = JSON.parse(safeLocalGet('milano_admin_products_cache') || '[]');
-                    const cacheItems = Array.isArray(cachedProducts)
-                        ? [...cachedProducts.filter(product => product.id !== newDoc.id), createdProduct]
-                        : [createdProduct];
-                    safeLocalSet('milano_admin_products_cache', JSON.stringify(cacheItems));
-                } catch (cacheError) {
-                    console.warn('Could not refresh product-list cache:', cacheError);
-                }
+                window.setTimeout(() => {
+                    try {
+                        const cachedProducts = JSON.parse(safeLocalGet('milano_admin_products_cache') || '[]');
+                        const cacheItems = Array.isArray(cachedProducts)
+                            ? [...cachedProducts.filter(product => product.id !== newDoc.id), createdProduct]
+                            : [createdProduct];
+                        safeLocalSet('milano_admin_products_cache', JSON.stringify(cacheItems));
+                    } catch (cacheError) {
+                        console.warn('Could not refresh product-list cache:', cacheError);
+                    }
+                }, 0);
                 window.dispatchEvent(new CustomEvent('admin-product-created', { detail: createdProduct }));
 
                 // Notify Google Indexing API for NEW product
