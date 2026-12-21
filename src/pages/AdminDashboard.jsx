@@ -27,6 +27,7 @@ const AdminChatView = lazy(() => import('../components/admin/AdminChatView'));
 const OrderDetailsView = lazy(() => import('../components/admin/OrderDetailsView'));
 const SocialMediaView = lazy(() => import('../components/admin/SocialMediaView'));
 import ThemeToggle from '../components/ThemeToggle'; // Theme Toggle
+import { useTheme } from '../context/ThemeContext';
 import AdminNotifications from '../components/admin/AdminNotifications'; // New Notifications Component
 import AdminSidePanel from '../components/admin/AdminSidePanel'; // Side Panel
 import { disableAdminPush } from '../lib/pushNotifications';
@@ -41,6 +42,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const AdminDashboard = () => {
     const navigate = useNavigate();
+    const { theme } = useTheme();
+    const dashboardBackgroundStyle = theme === 'dark' ? {
+        backgroundColor: '#000',
+        backgroundImage: 'radial-gradient(ellipse at center, rgba(30, 64, 175, 0.38) 0%, rgba(8, 15, 35, 0.86) 55%, rgba(0, 0, 0, 0.98) 100%), linear-gradient(135deg, #0b1635 0%, #020617 28%, #000000 50%, #020617 72%, #0b1635 100%)'
+    } : undefined;
     // Determine worker access before the first render so no empty view flashes briefly.
     const isWorker = safeSessionGet('isPOSWorkerAuthenticated') === 'true';
     const workerPerms = isWorker ? safeJsonParse(safeSessionGet('posWorkerPermissions'), {}) : {};
@@ -464,7 +470,7 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="admin-dashboard-root min-h-screen min-w-0 bg-[#f8f9fa] dark:bg-black flex font-['Cairo'] overflow-x-clip transition-colors duration-300" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
+        <div className="admin-dashboard-root min-h-screen min-w-0 bg-[#f8f9fa] dark:bg-black flex font-['Cairo'] overflow-x-clip transition-colors duration-300" style={dashboardBackgroundStyle} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
             {/* Sidebar: overlay drawer through iPad widths, fixed rail on large desktops. */}
                 <div className={`fixed inset-y-0 ${lang === 'ar' ? 'right-0' : 'left-0'} z-50 xl:relative transition-[width] duration-300 transform no-print ${isSidebarOpen ? 'w-72' : 'w-0 overflow-hidden'}`}>
                 <Sidebar
