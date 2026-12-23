@@ -59,7 +59,7 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
                 <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center"><Film size={25} /></div>
                 <div><div className="flex items-center gap-2 justify-center md:justify-start"><h2 className="text-lg md:text-xl font-black">إضافة فيديوهات متحركة</h2><span className="text-[10px] bg-blue-400/30 px-2 py-1 rounded-full font-black">ريلز المتجر</span></div><p className="text-blue-100/80 text-xs font-bold mt-1">أضف فيديوهات صامتة لعرضها في نهاية أقسام المنتجات داخل المتجر.</p></div>
             </div>
-            <button onClick={onBack} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs flex items-center gap-2">العودة لقائمة المنتجات <ArrowRight size={16} /></button>
+            <button onClick={onBack} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs flex items-center gap-2">العودة لقائمة المنتجات <ArrowLeft size={16} /></button>
         </div>
         <div className="bg-white dark:bg-[#15171b] rounded-[22px] border border-gray-100 dark:border-white/10 p-5 shadow-sm">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
