@@ -114,7 +114,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
             <button onClick={onBack} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs flex items-center gap-2">العودة لقائمة المنتجات <ArrowLeft size={16} /></button>
         </div>
         <div className="bg-white dark:bg-[#15171b] rounded-[22px] border border-gray-100 dark:border-white/10 p-5 shadow-sm">
-            <div className="mb-5 rounded-2xl border border-orange-200 bg-gradient-to-l from-orange-50 to-amber-50 p-4 dark:border-orange-400/20 dark:from-orange-400/10 dark:to-amber-400/5">
+            {mode === 'new-arrivals' && <div className="mb-5 rounded-2xl border border-orange-200 bg-gradient-to-l from-orange-50 to-amber-50 p-4 dark:border-orange-400/20 dark:from-orange-400/10 dark:to-amber-400/5">
                 <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h3 className="font-black text-gray-900 dark:text-white">جديدنا وصل 🔥</h3>
@@ -151,7 +151,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                         <button type="button" onClick={() => moveNewArrivalProduct(index, 1)} disabled={index === selectedProducts.length - 1} className="rounded-lg p-1 text-gray-500 hover:bg-orange-50 disabled:opacity-30 dark:hover:bg-white/10"><ChevronDown size={16} /></button>
                     </div>)}
                 </div>}
-            </div>
+            </div>}
             {mode !== 'new-arrivals' && <>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
                 <div><h3 className="font-black text-gray-900 dark:text-white">إضافة فيديو جديد للمتجر</h3><p className="text-xs text-gray-400 font-bold mt-1">MP4 أو WebM — فيديو صامت — يتم رفع الملفات الكبيرة على أجزاء تلقائياً</p></div>
