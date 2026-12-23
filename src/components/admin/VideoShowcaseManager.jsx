@@ -21,6 +21,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
     const [selectedProductIds, setSelectedProductIds] = useState([]);
     const [productSearch, setProductSearch] = useState('');
     const [savingNewArrivals, setSavingNewArrivals] = useState(false);
+    const [hasUnsavedNewArrivals, setHasUnsavedNewArrivals] = useState(false);
     const isRTL = lang === 'ar';
 
     useEffect(() => onSnapshot(collection(db, 'promotional_videos'), snap => {
@@ -35,6 +36,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
         const unsubscribeNewArrivals = onSnapshot(doc(db, 'settings', 'new_arrivals'), snap => {
             const ids = snap.exists() && Array.isArray(snap.data()?.productIds) ? snap.data().productIds : [];
             setSelectedProductIds(ids.slice(0, 10));
+            setHasUnsavedNewArrivals(false);
         }, err => { console.error(err); setError('تعذر تحميل منتجات جديدنا وصل'); });
         return () => { unsubscribeProducts(); unsubscribeNewArrivals(); };
     }, []);
@@ -48,6 +50,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
         return [product.name, product.code, product.barcode].some(value => String(value || '').toLowerCase().includes(query));
     });
     const toggleNewArrivalProduct = (id) => {
+        setHasUnsavedNewArrivals(true);
         setSelectedProductIds(current => current.includes(id)
             ? current.filter(itemId => itemId !== id)
             : (current.length >= 10 ? current : [...current, id]));
@@ -55,6 +58,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
     const moveNewArrivalProduct = (index, direction) => {
         const targetIndex = index + direction;
         if (targetIndex < 0 || targetIndex >= selectedProductIds.length) return;
+        setHasUnsavedNewArrivals(true);
         setSelectedProductIds(current => {
             const next = [...current];
             [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
@@ -68,9 +72,10 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                 productIds: selectedProductIds.slice(0, 10),
                 updatedAt: serverTimestamp()
             }, { merge: true });
+            setHasUnsavedNewArrivals(false);
         } catch (err) {
             console.error(err);
-            setError('تعذر حفظ منتجات جديدنا وصل');
+            setError(`تعذر حفظ منتجات جديدنا وصل: ${err.message || 'تحقق من صلاحيات Firebase'}`);
         } finally {
             setSavingNewArrivals(false);
         }
@@ -120,9 +125,9 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                         <h3 className="font-black text-gray-900 dark:text-white">جديدنا وصل 🔥</h3>
                         <p className="mt-1 text-xs font-bold text-gray-500 dark:text-gray-400">اختر 10 منتجات فقط وحدد ترتيب ظهورها في بطاقة المتجر.</p>
                     </div>
-                    <button type="button" onClick={saveNewArrivals} disabled={savingNewArrivals} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-60">
+                    {hasUnsavedNewArrivals && <button type="button" onClick={saveNewArrivals} disabled={savingNewArrivals} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-60">
                         {savingNewArrivals ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} حفظ الترتيب
-                    </button>
+                    </button>}
                 </div>
                 <div className="relative mt-4">
                     <Search size={16} className="absolute right-3 top-3 text-gray-400" />
@@ -132,6 +137,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                     <span>المحدد: {selectedProductIds.length} / 10</span>
                     <span>اضغط على المنتج للإضافة أو الإزالة</span>
                 </div>
+                {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs font-bold text-red-600 dark:bg-red-400/10 dark:text-red-300">{error}</div>}
                 <div className="mt-3 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
                     {availableProducts.map(product => {
                         const selectedIndex = selectedProductIds.indexOf(product.id);
