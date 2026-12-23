@@ -476,10 +476,6 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                     <span className="flex items-center gap-3 text-right"><span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl">🎬</span><span><strong className="block text-base md:text-lg font-black">إضافة فيديوهات متحركة</strong><small className="block text-purple-100 font-bold mt-1">أضف ريلز إعلانية صامتة تظهر أسفل أقسام المتجر</small></span></span>
                     <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
                 </button>
-                <button onClick={() => setView('new-arrivals')} className="w-full rounded-[22px] border border-orange-200 bg-gradient-to-l from-orange-500 to-amber-500 text-white p-4 md:p-5 flex items-center justify-between gap-4 shadow-lg shadow-orange-200/40 hover:scale-[1.005] transition-transform">
-                    <span className="flex items-center gap-3 text-right"><span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl">🔥</span><span><strong className="block text-base md:text-lg font-black">جديدنا وصل 🔥</strong><small className="block text-orange-100 font-bold mt-1">اختر ورتب 10 منتجات لتظهر في بطاقة المتجر</small></span></span>
-                    <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
-                </button>
                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
                     <div className="flex-1 relative">
                             <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-2.5 text-gray-400`} size={20} />
@@ -492,6 +488,12 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                         />
                     </div>
                     <div className="flex gap-2">
+                        <button
+                            onClick={() => setView('new-arrivals')}
+                            className="px-5 py-2.5 bg-gradient-to-l from-orange-500 to-amber-500 text-white rounded-xl font-black shadow-lg shadow-orange-200 hover:from-orange-600 hover:to-amber-600 transition flex items-center gap-2 justify-center whitespace-nowrap"
+                        >
+                            🔥 جديدنا وصل
+                        </button>
                         <button
                             onClick={() => setView('sort-categories')}
                             className="px-6 py-3.5 bg-white text-blue-500 border border-blue-100 rounded-xl font-black shadow-sm hover:bg-blue-50 transition flex items-center gap-2 justify-center whitespace-nowrap"
