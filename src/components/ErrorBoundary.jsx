@@ -35,6 +35,18 @@ class ErrorBoundary extends React.Component {
         this.state = { hasError: false, error: null, recovering: false };
     }
 
+    componentDidMount() {
+        // A successful mount means the previous recovery completed. Clear its
+        // one-shot marker so a later return to the dashboard can recover again.
+        if (typeof window === 'undefined') return;
+        try { window.sessionStorage.removeItem(RECOVERY_KEY); } catch { /* storage is optional */ }
+        if (window.location.search.includes('__milano_recovery=1')) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('__milano_recovery');
+            window.history.replaceState({}, document.title, cleanUrl.toString());
+        }
+    }
+
     static getDerivedStateFromError(error) {
         return { hasError: true, error };
     }
@@ -57,6 +69,8 @@ class ErrorBoundary extends React.Component {
 
     handleRetry = () => {
         if (typeof window === 'undefined') return;
+        try { window.sessionStorage.removeItem(RECOVERY_KEY); } catch { /* storage is optional */ }
+        recoveryStarted = false;
         clearStaleRuntimeAssets().finally(() => window.location.reload());
     };
 
