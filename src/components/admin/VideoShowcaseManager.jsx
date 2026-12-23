@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Film, Upload, Trash2, X, ArrowRight, ArrowLeft, Loader2, Play, Volume2, VolumeX, Power } from 'lucide-react';
+import { Film, Upload, Trash2, X, ArrowRight, ArrowLeft, Loader2, Play, Volume2, VolumeX, Power, Search, ChevronUp, ChevronDown, GripVertical, Save, Package } from 'lucide-react';
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { uploadVideoToCloudinary } from '../../services/uploadService';
@@ -17,12 +17,64 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
     const [error, setError] = useState('');
     const [selectedVideo, setSelectedVideo] = useState(null);
     const [selectedMuted, setSelectedMuted] = useState(true);
+    const [products, setProducts] = useState([]);
+    const [selectedProductIds, setSelectedProductIds] = useState([]);
+    const [productSearch, setProductSearch] = useState('');
+    const [savingNewArrivals, setSavingNewArrivals] = useState(false);
     const isRTL = lang === 'ar';
 
     useEffect(() => onSnapshot(collection(db, 'promotional_videos'), snap => {
         setVideos(snap.docs.map(item => ({ id: item.id, ...item.data() }))
             .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)));
     }, err => { console.error(err); setError('تعذر تحميل الفيديوهات'); }), []);
+
+    useEffect(() => {
+        const unsubscribeProducts = onSnapshot(collection(db, 'products'), snap => {
+            setProducts(snap.docs.map(item => ({ id: item.id, ...item.data() })));
+        }, err => { console.error(err); setError('تعذر تحميل المنتجات'); });
+        const unsubscribeNewArrivals = onSnapshot(doc(db, 'settings', 'new_arrivals'), snap => {
+            const ids = snap.exists() && Array.isArray(snap.data()?.productIds) ? snap.data().productIds : [];
+            setSelectedProductIds(ids.slice(0, 10));
+        }, err => { console.error(err); setError('تعذر تحميل منتجات جديدنا وصل'); });
+        return () => { unsubscribeProducts(); unsubscribeNewArrivals(); };
+    }, []);
+
+    const selectedProducts = selectedProductIds
+        .map(id => products.find(product => product.id === id))
+        .filter(Boolean);
+    const availableProducts = products.filter(product => {
+        const query = productSearch.trim().toLowerCase();
+        if (!query) return true;
+        return [product.name, product.code, product.barcode].some(value => String(value || '').toLowerCase().includes(query));
+    });
+    const toggleNewArrivalProduct = (id) => {
+        setSelectedProductIds(current => current.includes(id)
+            ? current.filter(itemId => itemId !== id)
+            : (current.length >= 10 ? current : [...current, id]));
+    };
+    const moveNewArrivalProduct = (index, direction) => {
+        const targetIndex = index + direction;
+        if (targetIndex < 0 || targetIndex >= selectedProductIds.length) return;
+        setSelectedProductIds(current => {
+            const next = [...current];
+            [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+            return next;
+        });
+    };
+    const saveNewArrivals = async () => {
+        setSavingNewArrivals(true);
+        try {
+            await setDoc(doc(db, 'settings', 'new_arrivals'), {
+                productIds: selectedProductIds.slice(0, 10),
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+        } catch (err) {
+            console.error(err);
+            setError('تعذر حفظ منتجات جديدنا وصل');
+        } finally {
+            setSavingNewArrivals(false);
+        }
+    };
 
     const handleUpload = async (event) => {
         const files = Array.from(event.target.files || []);
@@ -62,6 +114,44 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
             <button onClick={onBack} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs flex items-center gap-2">العودة لقائمة المنتجات <ArrowLeft size={16} /></button>
         </div>
         <div className="bg-white dark:bg-[#15171b] rounded-[22px] border border-gray-100 dark:border-white/10 p-5 shadow-sm">
+            <div className="mb-5 rounded-2xl border border-orange-200 bg-gradient-to-l from-orange-50 to-amber-50 p-4 dark:border-orange-400/20 dark:from-orange-400/10 dark:to-amber-400/5">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h3 className="font-black text-gray-900 dark:text-white">جديدنا وصل 🔥</h3>
+                        <p className="mt-1 text-xs font-bold text-gray-500 dark:text-gray-400">اختر 10 منتجات فقط وحدد ترتيب ظهورها في بطاقة المتجر.</p>
+                    </div>
+                    <button type="button" onClick={saveNewArrivals} disabled={savingNewArrivals} className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-orange-600 disabled:opacity-60">
+                        {savingNewArrivals ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} حفظ الترتيب
+                    </button>
+                </div>
+                <div className="relative mt-4">
+                    <Search size={16} className="absolute right-3 top-3 text-gray-400" />
+                    <input type="text" value={productSearch} onChange={event => setProductSearch(event.target.value)} placeholder="ابحث في جميع منتجات المتجر..." className="h-10 w-full rounded-xl border border-orange-100 bg-white py-2 pr-9 pl-3 text-xs font-bold text-gray-900 outline-none focus:border-orange-400 dark:border-white/10 dark:bg-white/5 dark:text-white" />
+                </div>
+                <div className="mt-3 flex items-center justify-between text-[11px] font-black text-gray-500 dark:text-gray-400">
+                    <span>المحدد: {selectedProductIds.length} / 10</span>
+                    <span>اضغط على المنتج للإضافة أو الإزالة</span>
+                </div>
+                <div className="mt-3 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                    {availableProducts.map(product => {
+                        const selectedIndex = selectedProductIds.indexOf(product.id);
+                        const isSelected = selectedIndex !== -1;
+                        return <button type="button" key={product.id} onClick={() => toggleNewArrivalProduct(product.id)} className={`flex items-center gap-2 rounded-xl border p-2 text-right transition ${isSelected ? 'border-orange-400 bg-orange-100/70 dark:border-orange-400/60 dark:bg-orange-400/15' : 'border-gray-100 bg-white hover:border-orange-200 dark:border-white/10 dark:bg-white/5'}`}>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">{product.mainImage || product.image ? <img src={product.mainImage || product.image} alt="" className="h-full w-full object-cover" /> : <Package size={17} className="text-gray-400" />}</span>
+                            <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">{isSelected ? `الترتيب ${selectedIndex + 1}` : 'غير محدد'}</span></span>
+                        </button>;
+                    })}
+                    {!availableProducts.length && <p className="col-span-full py-6 text-center text-xs font-bold text-gray-400">لا توجد منتجات مطابقة للبحث</p>}
+                </div>
+                {selectedProducts.length > 0 && <div className="mt-4 space-y-2 border-t border-orange-100 pt-3 dark:border-white/10">
+                    <p className="text-xs font-black text-gray-700 dark:text-gray-200">ترتيب العرض في المتجر</p>
+                    {selectedProducts.map((product, index) => <div key={product.id} className="flex items-center gap-2 rounded-xl bg-white p-2 shadow-sm dark:bg-white/5">
+                        <GripVertical size={15} className="text-gray-400" /><span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-[10px] font-black text-white">{index + 1}</span><span className="min-w-0 flex-1 truncate text-xs font-black text-gray-800 dark:text-white">{product.name}</span>
+                        <button type="button" onClick={() => moveNewArrivalProduct(index, -1)} disabled={index === 0} className="rounded-lg p-1 text-gray-500 hover:bg-orange-50 disabled:opacity-30 dark:hover:bg-white/10"><ChevronUp size={16} /></button>
+                        <button type="button" onClick={() => moveNewArrivalProduct(index, 1)} disabled={index === selectedProducts.length - 1} className="rounded-lg p-1 text-gray-500 hover:bg-orange-50 disabled:opacity-30 dark:hover:bg-white/10"><ChevronDown size={16} /></button>
+                    </div>)}
+                </div>}
+            </div>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
                 <div><h3 className="font-black text-gray-900 dark:text-white">إضافة فيديو جديد للمتجر</h3><p className="text-xs text-gray-400 font-bold mt-1">MP4 أو WebM — فيديو صامت — يتم رفع الملفات الكبيرة على أجزاء تلقائياً</p></div>
                 <button disabled={uploading} onClick={() => inputRef.current?.click()} className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm flex items-center gap-2 disabled:opacity-60">{uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />} {uploading ? 'جارٍ الرفع...' : 'رفع فيديوهات جديدة'}</button>
