@@ -46,6 +46,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
         .map(id => products.find(product => product.id === id))
         .filter(Boolean);
     const availableProducts = products.filter(product => {
+        if (selectedProductIds.includes(product.id)) return false;
         const query = productSearch.trim().toLowerCase();
         if (!query) return true;
         return [product.name, product.code, product.barcode].some(value => String(value || '').toLowerCase().includes(query));
