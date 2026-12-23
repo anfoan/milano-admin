@@ -492,7 +492,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                             onClick={() => setView('new-arrivals')}
                             className="px-5 py-2.5 bg-gradient-to-l from-orange-500 to-amber-500 text-white rounded-xl font-black shadow-lg shadow-orange-200 hover:from-orange-600 hover:to-amber-600 transition flex items-center gap-2 justify-center whitespace-nowrap"
                         >
-                            🔥 جديدنا وصل
+                            جديدنا وصل 🔥
                         </button>
                         <button
                             onClick={() => setView('sort-categories')}
