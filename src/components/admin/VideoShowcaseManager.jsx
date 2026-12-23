@@ -10,7 +10,7 @@ const optimizeVideoUrl = (url) => {
     return url.replace('/upload/', '/upload/q_90,vc_auto,h_1080,c_limit/');
 };
 
-const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
+const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
     const inputRef = useRef(null);
     const [videos, setVideos] = useState([]);
     const [uploading, setUploading] = useState(false);
@@ -109,7 +109,7 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
         <div className="rounded-[22px] border border-blue-400/30 bg-gradient-to-l from-[#172d69] to-[#13204b] text-white p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3 text-center md:text-right">
                 <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center"><Film size={25} /></div>
-                <div><div className="flex items-center gap-2 justify-center md:justify-start"><h2 className="text-lg md:text-xl font-black">إضافة فيديوهات متحركة</h2><span className="text-[10px] bg-blue-400/30 px-2 py-1 rounded-full font-black">ريلز المتجر</span></div><p className="text-blue-100/80 text-xs font-bold mt-1">أضف فيديوهات صامتة لعرضها في نهاية أقسام المنتجات داخل المتجر.</p></div>
+                <div><div className="flex items-center gap-2 justify-center md:justify-start"><h2 className="text-lg md:text-xl font-black">{mode === 'new-arrivals' ? 'جديدنا وصل 🔥' : 'إضافة فيديوهات متحركة'}</h2><span className="text-[10px] bg-blue-400/30 px-2 py-1 rounded-full font-black">{mode === 'new-arrivals' ? 'اختيار المنتجات' : 'ريلز المتجر'}</span></div><p className="text-blue-100/80 text-xs font-bold mt-1">{mode === 'new-arrivals' ? 'اختر المنتجات ورتبها لتظهر في بطاقة جديدنا وصل داخل المتجر.' : 'أضف فيديوهات صامتة لعرضها في نهاية أقسام المنتجات داخل المتجر.'}</p></div>
             </div>
             <button onClick={onBack} className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-black text-xs flex items-center gap-2">العودة لقائمة المنتجات <ArrowLeft size={16} /></button>
         </div>
@@ -152,6 +152,7 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
                     </div>)}
                 </div>}
             </div>
+            {mode !== 'new-arrivals' && <>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
                 <div><h3 className="font-black text-gray-900 dark:text-white">إضافة فيديو جديد للمتجر</h3><p className="text-xs text-gray-400 font-bold mt-1">MP4 أو WebM — فيديو صامت — يتم رفع الملفات الكبيرة على أجزاء تلقائياً</p></div>
                 <button disabled={uploading} onClick={() => inputRef.current?.click()} className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm flex items-center gap-2 disabled:opacity-60">{uploading ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />} {uploading ? 'جارٍ الرفع...' : 'رفع فيديوهات جديدة'}</button>
@@ -168,6 +169,7 @@ const VideoShowcaseManager = ({ lang = 'ar', onBack }) => {
                 </div>)}
                 {!videos.length && <div className="col-span-full py-12 text-center text-gray-400 font-bold"><Film size={42} className="mx-auto mb-3 opacity-30" />لا توجد فيديوهات مضافة بعد</div>}
             </div>
+            </>}
         </div>
         {selectedVideo && <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setSelectedVideo(null)}>
             <div className="relative h-[min(84vh,720px)] w-[min(92vw,460px)] overflow-hidden rounded-[24px] bg-black shadow-2xl ring-1 ring-white/20" onClick={event => event.stopPropagation()}>

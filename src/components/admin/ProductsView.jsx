@@ -465,11 +465,19 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
         return <VideoShowcaseManager lang={lang} onBack={() => setView('categories')} />;
     }
 
+    if (view === 'new-arrivals') {
+        return <VideoShowcaseManager lang={lang} mode="new-arrivals" onBack={() => setView('categories')} />;
+    }
+
     if (view === 'categories') {
         return (
             <div className="space-y-4 font-['Cairo']" dir={isRTL ? "rtl" : "ltr"}>
                 <button onClick={() => setView('videos')} className="w-full rounded-[22px] border border-purple-200 bg-gradient-to-l from-purple-700 to-indigo-600 text-white p-4 md:p-5 flex items-center justify-between gap-4 shadow-lg shadow-purple-200/40 hover:scale-[1.005] transition-transform">
                     <span className="flex items-center gap-3 text-right"><span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl">🎬</span><span><strong className="block text-base md:text-lg font-black">إضافة فيديوهات متحركة</strong><small className="block text-purple-100 font-bold mt-1">أضف ريلز إعلانية صامتة تظهر أسفل أقسام المتجر</small></span></span>
+                    <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
+                </button>
+                <button onClick={() => setView('new-arrivals')} className="w-full rounded-[22px] border border-orange-200 bg-gradient-to-l from-orange-500 to-amber-500 text-white p-4 md:p-5 flex items-center justify-between gap-4 shadow-lg shadow-orange-200/40 hover:scale-[1.005] transition-transform">
+                    <span className="flex items-center gap-3 text-right"><span className="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl">🔥</span><span><strong className="block text-base md:text-lg font-black">جديدنا وصل 🔥</strong><small className="block text-orange-100 font-bold mt-1">اختر ورتب 10 منتجات لتظهر في بطاقة المتجر</small></span></span>
                     <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
                 </button>
                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
