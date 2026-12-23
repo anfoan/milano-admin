@@ -477,17 +477,17 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                     <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
                 </button>
                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                    <div className="flex-1 relative sm:flex-[0_0_50%]">
+                    <div className="flex-1 relative">
                             <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-2.5 text-gray-400`} size={20} />
                         <input
                             type="text"
                             value={productsSearchQuery}
                             onChange={(e) => setProductsSearchQuery(e.target.value)}
-                            className={`w-full bg-white border border-gray-100 rounded-xl py-2.5 ${isRTL ? 'pr-12 pl-4' : 'pl-12 pr-4'} outline-none focus:border-blue-500 font-bold text-gray-900 shadow-sm`}
+                            className={`w-full bg-white border border-gray-100 rounded-xl pt-2.5 pb-[18px] ${isRTL ? 'pr-12 pl-4' : 'pl-12 pr-4'} outline-none focus:border-blue-500 font-bold text-gray-900 shadow-sm`}
                             placeholder={txt.search_cat_placeholder}
                         />
                     </div>
-                    <div className="flex gap-2 sm:flex-1">
+                    <div className="flex gap-2">
                         <button
                             onClick={() => setView('new-arrivals')}
                             className="px-5 py-2.5 bg-gradient-to-l from-orange-500 to-amber-500 text-white rounded-xl font-black shadow-lg shadow-orange-200 hover:from-orange-600 hover:to-amber-600 transition flex items-center gap-2 justify-center whitespace-nowrap"
