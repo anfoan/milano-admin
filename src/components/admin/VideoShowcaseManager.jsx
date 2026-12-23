@@ -140,6 +140,13 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                     <span>اضغط على المنتج للإضافة أو الإزالة</span>
                 </div>
                 {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs font-bold text-red-600 dark:bg-red-400/10 dark:text-red-300">{error}</div>}
+                {selectedProducts.length > 0 && <div className="mt-4 space-y-2 border-t border-orange-100 pt-3 dark:border-white/10">
+                    <p className="text-xs font-black text-gray-700 dark:text-gray-200">ترتيب العرض في المتجر</p>
+                    {selectedProducts.map((product, index) => <div key={product.id} draggable onDragStart={() => setDraggedNewArrivalIndex(index)} onDragOver={event => event.preventDefault()} onDrop={() => dropNewArrivalProduct(index)} className="flex cursor-grab items-center gap-2 rounded-xl bg-white p-2 shadow-sm active:cursor-grabbing dark:bg-white/5">
+                        <GripVertical size={15} className="text-gray-400" /><span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-[10px] font-black text-white">{index + 1}</span><span className="min-w-0 flex-1 truncate text-xs font-black text-gray-800 dark:text-white">{product.name}</span>
+                        <button type="button" onClick={() => { setHasUnsavedNewArrivals(true); setSelectedProductIds(current => current.filter(itemId => itemId !== product.id)); }} className="rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition hover:bg-red-600" aria-label="حذف المنتج من الترتيب"><Trash2 size={15} /></button>
+                    </div>)}
+                </div>}
                 <div className="mt-3 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
                     {availableProducts.map(product => {
                         const selectedIndex = selectedProductIds.indexOf(product.id);
@@ -151,13 +158,6 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                     })}
                     {!availableProducts.length && <p className="col-span-full py-6 text-center text-xs font-bold text-gray-400">لا توجد منتجات مطابقة للبحث</p>}
                 </div>
-                {selectedProducts.length > 0 && <div className="mt-4 space-y-2 border-t border-orange-100 pt-3 dark:border-white/10">
-                    <p className="text-xs font-black text-gray-700 dark:text-gray-200">ترتيب العرض في المتجر</p>
-                    {selectedProducts.map((product, index) => <div key={product.id} draggable onDragStart={() => setDraggedNewArrivalIndex(index)} onDragOver={event => event.preventDefault()} onDrop={() => dropNewArrivalProduct(index)} className="flex cursor-grab items-center gap-2 rounded-xl bg-white p-2 shadow-sm active:cursor-grabbing dark:bg-white/5">
-                        <GripVertical size={15} className="text-gray-400" /><span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-[10px] font-black text-white">{index + 1}</span><span className="min-w-0 flex-1 truncate text-xs font-black text-gray-800 dark:text-white">{product.name}</span>
-                        <button type="button" onClick={() => { setHasUnsavedNewArrivals(true); setSelectedProductIds(current => current.filter(itemId => itemId !== product.id)); }} className="rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition hover:bg-red-600" aria-label="حذف المنتج من الترتيب"><Trash2 size={15} /></button>
-                    </div>)}
-                </div>}
             </div>}
             {mode !== 'new-arrivals' && <>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
