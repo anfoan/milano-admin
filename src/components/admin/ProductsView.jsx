@@ -477,7 +477,7 @@ const ProductsView = ({ onEdit, initialCategory = null, lang = 'ar', generalSett
                     <ChevronRight size={22} className={isRTL ? 'rotate-180' : ''} />
                 </button>
                 <div className="flex flex-col sm:flex-row gap-4 mb-6">
-                    <div className="flex-1 relative">
+                    <div className="flex-1 relative sm:basis-1/2 sm:flex-none">
                             <Search className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-2.5 text-gray-400`} size={20} />
                         <input
                             type="text"
