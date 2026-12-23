@@ -141,6 +141,25 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                     <span>اضغط على المنتج للإضافة أو الإزالة</span>
                 </div>
                 {error && <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs font-bold text-red-600 dark:bg-red-400/10 dark:text-red-300">{error}</div>}
+                {selectedProducts.length > 0 && <>
+                <p className="mt-4 text-xs font-black text-gray-700 dark:text-gray-200">المنتجات المختارة</p>
+                <div className="mt-2 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                    {selectedProducts.map((product, index) => <button type="button" key={product.id} onClick={() => toggleNewArrivalProduct(product.id)} className="flex items-center gap-2 rounded-xl border border-orange-400 bg-orange-100/70 p-2 text-right transition dark:border-orange-400/60 dark:bg-orange-400/15">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">{product.mainImage || product.image ? <img src={product.mainImage || product.image} alt="" className="h-full w-full object-cover" /> : <Package size={17} className="text-gray-400" />}</span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">الترتيب {index + 1}</span></span>
+                    </button>)}
+                </div>
+                </>}
+                <p className="mt-4 text-xs font-black text-gray-700 dark:text-gray-200">المنتجات غير المختارة</p>
+                <div className="mt-2 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                    {availableProducts.map(product => {
+                        return <button type="button" key={product.id} onClick={() => toggleNewArrivalProduct(product.id)} className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white p-2 text-right transition hover:border-orange-200 dark:border-white/10 dark:bg-white/5">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">{product.mainImage || product.image ? <img src={product.mainImage || product.image} alt="" className="h-full w-full object-cover" /> : <Package size={17} className="text-gray-400" />}</span>
+                            <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">غير محدد</span></span>
+                        </button>;
+                    })}
+                    {!availableProducts.length && <p className="col-span-full py-6 text-center text-xs font-bold text-gray-400">لا توجد منتجات مطابقة للبحث</p>}
+                </div>
                 {selectedProducts.length > 0 && <div className="mt-4 space-y-2 border-t border-orange-100 pt-3 dark:border-white/10">
                     <p className="text-xs font-black text-gray-700 dark:text-gray-200">ترتيب العرض في المتجر</p>
                     {selectedProducts.map((product, index) => <div key={product.id} draggable onDragStart={() => setDraggedNewArrivalIndex(index)} onDragOver={event => event.preventDefault()} onDrop={() => dropNewArrivalProduct(index)} className="flex cursor-grab items-center gap-2 rounded-xl bg-white p-2 shadow-sm active:cursor-grabbing dark:bg-white/5">
@@ -148,17 +167,6 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                         <button type="button" onClick={() => { setHasUnsavedNewArrivals(true); setSelectedProductIds(current => current.filter(itemId => itemId !== product.id)); }} className="rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition hover:bg-red-600" aria-label="حذف المنتج من الترتيب"><Trash2 size={15} /></button>
                     </div>)}
                 </div>}
-                <div className="mt-3 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-                    {availableProducts.map(product => {
-                        const selectedIndex = selectedProductIds.indexOf(product.id);
-                        const isSelected = selectedIndex !== -1;
-                        return <button type="button" key={product.id} onClick={() => toggleNewArrivalProduct(product.id)} className={`flex items-center gap-2 rounded-xl border p-2 text-right transition ${isSelected ? 'border-orange-400 bg-orange-100/70 dark:border-orange-400/60 dark:bg-orange-400/15' : 'border-gray-100 bg-white hover:border-orange-200 dark:border-white/10 dark:bg-white/5'}`}>
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">{product.mainImage || product.image ? <img src={product.mainImage || product.image} alt="" className="h-full w-full object-cover" /> : <Package size={17} className="text-gray-400" />}</span>
-                            <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">{isSelected ? `الترتيب ${selectedIndex + 1}` : 'غير محدد'}</span></span>
-                        </button>;
-                    })}
-                    {!availableProducts.length && <p className="col-span-full py-6 text-center text-xs font-bold text-gray-400">لا توجد منتجات مطابقة للبحث</p>}
-                </div>
             </div>}
             {mode !== 'new-arrivals' && <>
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-gray-100 dark:border-white/10 pb-5">
