@@ -800,7 +800,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                                 <input
                                     value={formData.stock}
                                     onChange={(e) => {
-                                        const normalizedStock = toEnglishDigits(e.target.value);
+                                        const normalizedStock = toEnglishDigits(e.target.value).replace(/[^0-9]/g, '');
                                         setFormData({ ...formData, stock: normalizedStock });
                                         if (variants[0].values.length === 0) {
                                             sizeStockLimitRef.current = normalizedStock === ''
