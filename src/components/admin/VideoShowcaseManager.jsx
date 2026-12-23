@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Film, Upload, Trash2, X, ArrowRight, ArrowLeft, Loader2, Play, Volume2, VolumeX, Power, Search, ChevronUp, ChevronDown, GripVertical, Save, Package } from 'lucide-react';
+import { Film, Upload, Trash2, X, ArrowRight, ArrowLeft, Loader2, Play, Volume2, VolumeX, Power, Search, GripVertical, Save, Package } from 'lucide-react';
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import { uploadVideoToCloudinary } from '../../services/uploadService';
@@ -22,6 +22,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
     const [productSearch, setProductSearch] = useState('');
     const [savingNewArrivals, setSavingNewArrivals] = useState(false);
     const [hasUnsavedNewArrivals, setHasUnsavedNewArrivals] = useState(false);
+    const [draggedNewArrivalIndex, setDraggedNewArrivalIndex] = useState(null);
     const isRTL = lang === 'ar';
 
     useEffect(() => onSnapshot(collection(db, 'promotional_videos'), snap => {
@@ -55,15 +56,16 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
             ? current.filter(itemId => itemId !== id)
             : (current.length >= 10 ? current : [...current, id]));
     };
-    const moveNewArrivalProduct = (index, direction) => {
-        const targetIndex = index + direction;
-        if (targetIndex < 0 || targetIndex >= selectedProductIds.length) return;
+    const dropNewArrivalProduct = (targetIndex) => {
+        if (draggedNewArrivalIndex === null || draggedNewArrivalIndex === targetIndex) return;
         setHasUnsavedNewArrivals(true);
         setSelectedProductIds(current => {
             const next = [...current];
-            [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
+            const [movedId] = next.splice(draggedNewArrivalIndex, 1);
+            next.splice(targetIndex, 0, movedId);
             return next;
         });
+        setDraggedNewArrivalIndex(null);
     };
     const saveNewArrivals = async () => {
         setSavingNewArrivals(true);
@@ -151,10 +153,9 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                 </div>
                 {selectedProducts.length > 0 && <div className="mt-4 space-y-2 border-t border-orange-100 pt-3 dark:border-white/10">
                     <p className="text-xs font-black text-gray-700 dark:text-gray-200">ترتيب العرض في المتجر</p>
-                    {selectedProducts.map((product, index) => <div key={product.id} className="flex items-center gap-2 rounded-xl bg-white p-2 shadow-sm dark:bg-white/5">
+                    {selectedProducts.map((product, index) => <div key={product.id} draggable onDragStart={() => setDraggedNewArrivalIndex(index)} onDragOver={event => event.preventDefault()} onDrop={() => dropNewArrivalProduct(index)} className="flex cursor-grab items-center gap-2 rounded-xl bg-white p-2 shadow-sm active:cursor-grabbing dark:bg-white/5">
                         <GripVertical size={15} className="text-gray-400" /><span className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-500 text-[10px] font-black text-white">{index + 1}</span><span className="min-w-0 flex-1 truncate text-xs font-black text-gray-800 dark:text-white">{product.name}</span>
-                        <button type="button" onClick={() => moveNewArrivalProduct(index, -1)} disabled={index === 0} className="rounded-lg p-1 text-gray-500 hover:bg-orange-50 disabled:opacity-30 dark:hover:bg-white/10"><ChevronUp size={16} /></button>
-                        <button type="button" onClick={() => moveNewArrivalProduct(index, 1)} disabled={index === selectedProducts.length - 1} className="rounded-lg p-1 text-gray-500 hover:bg-orange-50 disabled:opacity-30 dark:hover:bg-white/10"><ChevronDown size={16} /></button>
+                        <button type="button" onClick={() => { setHasUnsavedNewArrivals(true); setSelectedProductIds(current => current.filter(itemId => itemId !== product.id)); }} className="rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition hover:bg-red-600" aria-label="حذف المنتج من الترتيب"><Trash2 size={15} /></button>
                     </div>)}
                 </div>}
             </div>}
