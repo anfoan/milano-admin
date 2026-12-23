@@ -16,7 +16,7 @@ import ImageCropper from './ImageCropper';
 import { useCurrency } from '../../context/CurrencyContext';
 import { safeLocalGet, safeLocalSet } from '../../lib/safeStorage';
 
-const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = 'ar' }) => {
+const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, onReturnToProducts, lang = 'ar' }) => {
     const { convertPrice } = useCurrency();
     const mainImageInputRef = useRef(null);
     const galleryImageInputRef = useRef(null);
@@ -700,7 +700,8 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
             generateCode(); // Ready for next one
             if (editingProduct) {
                 setEditingProduct(null); // Clear edit mode
-                setActiveTab('product-list'); // Go back to list
+                if (onReturnToProducts) onReturnToProducts();
+                else setActiveTab('product-list'); // Go back to list
             }
         } catch (error) {
             console.error("Error adding product: ", error);
@@ -723,7 +724,7 @@ const ProductForm = ({ editingProduct, setEditingProduct, setActiveTab, lang = '
                 {/* 1. Product Info Section (Matching Image 1) */}
                 <div className="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden relative">
                     {editingProduct && (
-                        <button type="button" onClick={() => { setEditingProduct(null); setActiveTab('product-list'); }} className={`absolute top-4 ${isRTL ? 'right-4' : 'left-4'} z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-600`} title={isRTL ? 'العودة إلى الأقسام' : 'Back to categories'} aria-label={isRTL ? 'العودة إلى الأقسام' : 'Back to categories'}>
+                        <button type="button" onClick={() => { setEditingProduct(null); if (onReturnToProducts) onReturnToProducts(); else setActiveTab('product-list'); }} className={`absolute top-4 ${isRTL ? 'right-4' : 'left-4'} z-10 flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-600 shadow-sm transition-colors hover:border-blue-300 hover:text-blue-600`} title={isRTL ? 'العودة إلى القسم' : 'Back to category'} aria-label={isRTL ? 'العودة إلى القسم' : 'Back to category'}>
                             <ArrowRight size={20} className={isRTL ? '' : 'rotate-180'} />
                         </button>
                     )}

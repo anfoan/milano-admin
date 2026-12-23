@@ -365,6 +365,12 @@ const AdminDashboard = () => {
         setActiveTab('add-product');
     };
 
+    const handleReturnToProductList = () => {
+        setActiveTab('product-list');
+        setGlobalSearch('');
+        if (window.innerWidth < 1280) setIsSidebarOpen(false);
+    };
+
     const handleViewOrder = (order, edit = false) => {
         setSelectedOrder(order);
         setIsEditMode(edit);
@@ -401,7 +407,7 @@ const AdminDashboard = () => {
             case 'overview':
                 return <DashboardHome setActiveTab={handleTabChange} onViewOrder={handleViewOrder} lang={lang} generalSettings={generalSettings} searchQuery={globalSearch} setSearchQuery={setGlobalSearch} />;
             case 'add-product':
-                return <ProductForm editingProduct={editingProduct} setEditingProduct={setEditingProduct} setActiveTab={handleTabChange} lang={lang} />;
+                return <ProductForm editingProduct={editingProduct} setEditingProduct={setEditingProduct} setActiveTab={handleTabChange} onReturnToProducts={handleReturnToProductList} lang={lang} />;
             case 'purchases':
                 return <PurchasesView lang={lang} generalSettings={generalSettings} />;
             case 'financial-reports':
