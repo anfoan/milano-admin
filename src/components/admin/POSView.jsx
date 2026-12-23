@@ -193,7 +193,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
 
     // POS Cart & Catalog States
     const [products, setProducts] = useState([]);
-    const [categories, setCategories] = useState([]);
+    const [categoryOrders, setCategoryOrders] = useState({});
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [showCategories, setShowCategories] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
@@ -406,16 +406,21 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         };
         fetchPermissions();
 
+        // Keep the catalog order identical to the storefront: category order first,
+        // then the manually saved product order inside each category.
+        const unsubCategories = onSnapshot(collection(db, "categories"), (snap) => {
+            const orders = {};
+            snap.docs.forEach(categoryDoc => {
+                const category = categoryDoc.data();
+                if (category.name) orders[category.name] = Number(category.order ?? 9999);
+            });
+            setCategoryOrders(orders);
+        });
+
         // Fetch products
         const unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
             let prods = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            // Sort by manual sort order from Inventory (sortOrder), products without sortOrder go to end
-            prods.sort((a, b) => (a.sortOrder ?? 99999) - (b.sortOrder ?? 99999));
             setProducts(prods);
-
-            // Extract unique categories
-            const cats = ['all', ...new Set(prods.map(p => p.category).filter(Boolean))];
-            setCategories(cats);
         });
 
         // Fetch POS Receipts + External Orders (isPOS = true OR isExternal = true)
@@ -464,18 +469,34 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         });
 
         return () => {
+            unsubCategories();
             unsubProducts();
             unsubReceipts();
         };
     }, [isAuthenticated]);
 
-    // Product search filter
-    const filteredProducts = useMemo(() => products.filter(p => {
+    const orderedProducts = useMemo(() => [...products].sort((a, b) => {
+        const categoryOrderA = categoryOrders[a.category] ?? 9999;
+        const categoryOrderB = categoryOrders[b.category] ?? 9999;
+        if (categoryOrderA !== categoryOrderB) return categoryOrderA - categoryOrderB;
+
+        const productOrderA = Number(a.order ?? 999999);
+        const productOrderB = Number(b.order ?? 999999);
+        return productOrderA - productOrderB;
+    }), [products, categoryOrders]);
+
+    const categories = useMemo(() => [
+        'all',
+        ...new Set(orderedProducts.map(product => product.category).filter(Boolean))
+    ], [orderedProducts]);
+
+    // Product search filter (preserving the storefront catalog order)
+    const filteredProducts = useMemo(() => orderedProducts.filter(p => {
         const matchesSearch = p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || 
                              p.code?.toLowerCase().includes(searchTerm.toLowerCase());
         const matchesCategory = selectedCategory === 'all' || p.category === selectedCategory;
         return matchesSearch && matchesCategory;
-    }), [products, searchTerm, selectedCategory]);
+    }), [orderedProducts, searchTerm, selectedCategory]);
     const getReceiptDate = (receipt) => {
         if (receipt.createdAt?.toDate) return receipt.createdAt.toDate();
         if (receipt.date) { const parsed = new Date(`${receipt.date}T00:00:00`); return Number.isNaN(parsed.getTime()) ? null : parsed; }
