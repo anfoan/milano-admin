@@ -146,7 +146,7 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                 <div className="mt-2 grid max-h-60 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
                     {selectedProducts.map((product, index) => <button type="button" key={product.id} onClick={() => toggleNewArrivalProduct(product.id)} className="flex items-center gap-2 rounded-xl border border-orange-400 bg-orange-100/70 p-2 text-right transition dark:border-orange-400/60 dark:bg-orange-400/15">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 dark:bg-white/10">{product.mainImage || product.image ? <img src={product.mainImage || product.image} alt="" className="h-full w-full object-cover" /> : <Package size={17} className="text-gray-400" />}</span>
-                        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">الترتيب {index + 1}</span></span>
+                        <span className="min-w-0 flex-1"><span className="block truncate text-xs font-black text-gray-800 dark:text-white">{product.name || 'منتج بدون اسم'}</span><span className="text-[10px] font-bold text-gray-400">الترتيب {index + 1}</span></span><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-500 text-[10px] font-black text-white">{index + 1}</span>
                     </button>)}
                 </div>
                 </>}
