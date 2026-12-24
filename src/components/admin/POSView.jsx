@@ -2064,18 +2064,18 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
 
                         {/* Receipts Table */}
                         <div className="min-h-[280px] flex-1 overflow-auto border border-gray-100 dark:border-white/5 rounded-2xl">
-                            <table className="w-full min-w-[960px] table-fixed text-start text-xs font-bold text-gray-800 dark:text-gray-200">
+                            <table className="w-full min-w-[1180px] max-xl:table-auto xl:min-w-[960px] xl:table-fixed text-start text-xs font-bold text-gray-800 dark:text-gray-200">
                                 <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 font-black uppercase text-[10px] sticky top-0 z-10">
                                     <tr>
                                         <th className="p-3 w-8 text-center">#</th>
-                                        <th className="p-3 text-center translate-x-3">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
-                                        <th className="p-3 text-start"><span className="inline-block -translate-x-2">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</span></th>
+                                        <th className="p-3 text-center">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
+                                        <th className="w-[260px] max-w-[260px] p-3 text-start xl:w-auto xl:max-w-none">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
                                         <th className="p-3 text-center">{isRTL ? "الكمية" : "Qty"}</th>
                                         <th className="p-3 text-start">{isRTL ? "اسم العميل" : "Customer"}</th>
                                         <th className="p-3 text-center">{isRTL ? "طريقة الدفع" : "Payment"}</th>
                                         <th className="p-3 text-start">{isRTL ? "التاريخ والوقت" : "Date & Time"}</th>
-                                        <th className="p-3 text-center"><span className="inline-block translate-x-2">{isRTL ? "إجمالي الطلب" : "Total"}</span></th>
-                                        <th className="p-3 text-center"><span className="inline-block translate-x-2">{isRTL ? "الحالة" : "Status"}</span></th>
+                                        <th className="p-3 text-center">{isRTL ? "إجمالي الطلب" : "Total"}</th>
+                                        <th className="p-3 text-center">{isRTL ? "الحالة" : "Status"}</th>
                                         <th className="p-3 text-center">{isRTL ? "إجراءات" : "Actions"}</th>
                                     </tr>
                                 </thead>
@@ -2083,9 +2083,9 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                     {visibleReceipts.map((receipt, idx) => (
                                             <tr key={receipt.id} className="border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                                                 <td className="p-3 text-center text-gray-400 w-8">{idx + 1}</td>
-                                                <td className="p-3 text-center font-sans font-black translate-x-3">{displayOrderId(receipt.orderId)}</td>
-                                                <td className="p-3">
-                                                    <div className="translate-x-6 space-y-0.5">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx}>{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
+                                                <td className="p-3 text-center font-sans font-black">{displayOrderId(receipt.orderId)}</td>
+                                                <td className="w-[260px] max-w-[260px] p-3 align-top xl:w-auto xl:max-w-none">
+                                                    <div className="space-y-0.5 break-words">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx}>{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
                                                 </td>
                                                 <td className="p-3 text-center font-sans">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
                                                 <td className="p-3">{receipt.formData?.name || '---'}</td>
