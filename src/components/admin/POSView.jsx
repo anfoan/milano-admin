@@ -797,7 +797,6 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             setCartItems([]);
             setCustomDiscount(0);
             setCheckoutName('');
-            setCheckoutPhone('');
             setEditingOrderId(null);
             setPaymentMethod('cash');
         } catch (err) {
@@ -1837,7 +1836,6 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                             setCartItems([]);
                                             setCustomDiscount(0);
                                             setCheckoutName('');
-                                            setCheckoutPhone('');
                                             setEditingOrderId(null);
                                             setPaymentMethod('cash');
                                         }}
@@ -2557,7 +2555,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                         </div>
                     </div>
                 )}
-                {showWalletModal && <POSWalletCreateModal isRTL={isRTL} onClose={() => setShowWalletModal(false)} onSaved={({ customerName, phone }) => { if (customerName) setCheckoutName(customerName); setCheckoutPhone(phone); }} />}
+                {showWalletModal && <POSWalletCreateModal isRTL={isRTL} onClose={() => setShowWalletModal(false)} onSaved={({ customerName }) => { if (customerName) setCheckoutName(customerName); }} />}
         </div>
     );
 };
