@@ -641,7 +641,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         try {
             const subtotal = calculateSubtotal();
             const total = calculateTotal();
-            const orderId = await getNextInvoiceNumber(db, 'pos');
+            const orderId = editingOrderId ? '' : await getNextInvoiceNumber(db, 'pos');
 
             const orderData = {
                 orderId,
@@ -678,6 +678,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             };
 
             let savedOrderDocumentId = editingOrderId || '';
+            let savedOrderData = orderData;
             const orderRef = editingOrderId
                 ? doc(db, "orders", editingOrderId)
                 : doc(collection(db, "orders"));
@@ -696,6 +697,13 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             await runTransaction(db, async (transaction) => {
                 inventoryChanges.length = 0; // Keep notification data limited to the final successful transaction attempt.
                 const originalSnap = editingOrderId ? await transaction.get(orderRef) : null;
+                const originalData = originalSnap?.exists() ? originalSnap.data() : null;
+                savedOrderData = editingOrderId && originalData ? {
+                    ...orderData,
+                    orderId: originalData.orderId ?? orderData.orderId,
+                    createdAt: originalData.createdAt ?? orderData.createdAt,
+                    date: originalData.date ?? orderData.date
+                } : orderData;
                 const deltas = new Map([...requestedDeltas].map(([id, value]) => [id, { stock: value.stock, sizes: { ...value.sizes } }]));
                 if (editingOrderId && originalSnap?.exists()) {
                     (originalSnap.data().cartItems || []).forEach((item) => {
@@ -738,7 +746,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                     }
                     inventoryChanges.push({ id: productRefs[index].id, name: data.title || data.name || 'منتج', image: data.mainImage || data.image || '', quantity: nextStock });
                 });
-                if (editingOrderId) transaction.update(orderRef, { ...orderData, updatedAt: serverTimestamp() });
+                if (editingOrderId) transaction.update(orderRef, { ...savedOrderData, updatedAt: serverTimestamp() });
                 else {
                     transaction.set(orderRef, orderData);
                     savedOrderDocumentId = orderRef.id;
@@ -748,8 +756,8 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             if (!editingOrderId) void notifyAdminOfNewOrder({ ...orderData, id: orderRef.id }, 'pos');
             if (inventoryChanges.length) void notifyAdminOfInventoryChanges(inventoryChanges, 'pos');
 
-            setLastCreatedOrderId(orderId);
-            setLastCreatedOrderData({ id: orderRef.id, ...orderData });
+            setLastCreatedOrderId(savedOrderData.orderId);
+            setLastCreatedOrderData({ id: orderRef.id, ...savedOrderData });
 
             // A POS receipt is completed at creation; credit its phone-linked wallet once.
             // A temporary wallet issue must never prevent the sale or inventory update.

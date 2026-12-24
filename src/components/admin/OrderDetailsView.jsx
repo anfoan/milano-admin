@@ -510,7 +510,6 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                 couponCode: editOrder.couponCode || '',
                 orderId: editOrder.orderId,
                 total: editOrder.total,
-                date: editOrder.date || order.date,
                 updatedAt: new Date()
             };
             await updateOrderWithInventoryReconciliation(order.id, updates.cartItems, updates);
@@ -813,8 +812,8 @@ const OrderDetailsView = ({ order, onBack, lang = 'ar', generalSettings, initial
                                         <input
                                             type="text"
                                             value={formatOrderDateTime(editOrder.date || order.createdAt || order.date, lang === 'ar')}
-                                            onChange={(e) => setEditOrder({ ...editOrder, date: toEnglishDigits(e.target.value) })}
-                                            className="px-2 py-1 bg-white border border-blue-200 rounded text-gray-800 outline-none focus:border-blue-500 transition-all font-bold text-xs font-mono w-36 text-left"
+                                            readOnly
+                                            className="px-2 py-1 bg-gray-100 border border-gray-200 rounded text-gray-600 outline-none font-bold text-xs font-mono w-36 text-left cursor-not-allowed"
                                             dir="ltr"
                                             style={{ unicodeBidi: 'plaintext' }}
                                         />
