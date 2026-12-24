@@ -2051,10 +2051,10 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                 <thead className="bg-gray-50 dark:bg-white/5 text-gray-500 font-black uppercase text-[10px] sticky top-0 z-10">
                                     <tr>
                                         <th className="p-3 w-8 text-center">#</th>
-                                        <th className="p-3 text-center">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
+                                        <th className="p-3 text-center translate-x-2">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
                                         <th className="p-3 text-start whitespace-nowrap">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
-                                        <th className="p-3 text-center -translate-x-3">{isRTL ? "الكمية" : "Qty"}</th>
-                                        <th className="p-3 text-start -translate-x-5">{isRTL ? "اسم العميل" : "Customer"}</th>
+                                        <th className="p-3 text-center -translate-x-5">{isRTL ? "الكمية" : "Qty"}</th>
+                                        <th className="p-3 text-start -translate-x-7">{isRTL ? "اسم العميل" : "Customer"}</th>
                                         <th className="p-3 text-center">{isRTL ? "طريقة الدفع" : "Payment"}</th>
                                         <th className="p-3 text-start">{isRTL ? "التاريخ والوقت" : "Date & Time"}</th>
                                         <th className="p-3 text-center">{isRTL ? "إجمالي الطلب" : "Total"}</th>
@@ -2066,12 +2066,12 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                     {visibleReceipts.map((receipt, idx) => (
                                             <tr key={receipt.id} className="border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                                                 <td className="p-3 text-center text-gray-400 w-8">{idx + 1}</td>
-                                                <td className="p-3 text-center font-sans font-black">{displayOrderId(receipt.orderId)}</td>
-                                                <td className="p-3 align-top whitespace-nowrap translate-x-4">
+                                                <td className="p-3 text-center font-sans font-black translate-x-2">{displayOrderId(receipt.orderId)}</td>
+                                                <td className="p-3 align-top whitespace-nowrap translate-x-6">
                                                     <div className="space-y-0.5 whitespace-nowrap">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx} className="whitespace-nowrap">{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
                                                 </td>
-                                                <td className="p-3 text-center font-sans -translate-x-3">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
-                                                <td className="p-3 -translate-x-5">{receipt.formData?.name || '---'}</td>
+                                                <td className="p-3 text-center font-sans -translate-x-5">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
+                                                <td className="p-3 -translate-x-7">{receipt.formData?.name || '---'}</td>
                                                 <td className="p-3 text-center">
                                                     <span className={`px-2.5 py-1 rounded-md text-[10px] font-black ${
                                                         receipt.paymentMethod === 'card' ? 'bg-purple-100 dark:bg-purple-500/10 text-purple-600' :
