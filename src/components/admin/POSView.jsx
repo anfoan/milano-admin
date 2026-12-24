@@ -2053,7 +2053,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                         <th className="p-3 w-8 text-center">#</th>
                                         <th className="p-3 text-center translate-x-2">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
                                         <th className="p-3 text-start whitespace-nowrap">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
-                                        <th className="p-3 text-center -translate-x-5">{isRTL ? "الكمية" : "Qty"}</th>
+                                        <th className="p-3 text-center -translate-x-7">{isRTL ? "الكمية" : "Qty"}</th>
                                         <th className="p-3 text-start -translate-x-7">{isRTL ? "اسم العميل" : "Customer"}</th>
                                         <th className="p-3 text-center">{isRTL ? "طريقة الدفع" : "Payment"}</th>
                                         <th className="p-3 text-start">{isRTL ? "التاريخ والوقت" : "Date & Time"}</th>
@@ -2070,7 +2070,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                                 <td className="p-3 align-top whitespace-nowrap translate-x-6">
                                                     <div className="space-y-0.5 whitespace-nowrap">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx} className="whitespace-nowrap">{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
                                                 </td>
-                                                <td className="p-3 text-center font-sans -translate-x-5">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
+                                                <td className="p-3 text-center font-sans -translate-x-7">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
                                                 <td className="p-3 -translate-x-7">{receipt.formData?.name || '---'}</td>
                                                 <td className="p-3 text-center">
                                                     <span className={`px-2.5 py-1 rounded-md text-[10px] font-black ${
