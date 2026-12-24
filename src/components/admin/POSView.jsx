@@ -22,7 +22,6 @@ import { reverseWalletRewardForOrder, syncWalletRewardForOrderStatus } from '../
 import { syncOrderInventoryForStatus } from '../../lib/orderInventorySync';
 import { getCanonicalSizeStocks, getSizeStock, getSizeStocksTotal, resolveSizeKey, toStockNumber } from '../../lib/stockUtils';
 import { getNextInvoiceNumber } from '../../lib/invoiceNumber';
-import { isValidYemenPhone } from '../../lib/phoneValidation';
 import { notifyAdminOfNewOrder } from '../../lib/pushOrderEvent';
 import { notifyAdminOfInventoryChanges } from '../../lib/pushEvent';
 import { disableAdminPush } from '../../lib/pushNotifications';
@@ -201,7 +200,6 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
     const [customDiscount, setCustomDiscount] = useState(0);
     const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash', 'card', 'transfer'
     const [checkoutName, setCheckoutName] = useState('');
-    const [checkoutPhone, setCheckoutPhone] = useState('');
     const [editingOrderId, setEditingOrderId] = useState(null); // When editing a previous receipt
 
     // Receipt Log States
@@ -638,11 +636,6 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
             alert(isRTL ? "السلة فارغة!" : "Cart is empty!");
             return;
         }
-        if (checkoutPhone.trim() && !isValidYemenPhone(checkoutPhone)) {
-            alert(isRTL ? "يجب أن يبدأ رقم العميل بـ 77 أو 78 أو 73 أو 71 أو 70" : "The customer number must start with 77, 78, 73, 71, or 70");
-            return;
-        }
-
         setAuthLoading(true);
         let checkoutStage = 'بدء البيع';
         try {
@@ -661,7 +654,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                 date: new Date().toLocaleDateString(isRTL ? 'ar-EG' : 'en-GB'),
                 formData: {
                     name: checkoutName.trim() || (isRTL ? 'زبون محلي' : 'Local Customer'),
-                    phone: checkoutPhone.trim() || '---',
+                    phone: '---',
                     city: isRTL ? 'البيع المباشر في المحل' : 'Direct In-store Sale',
                     address: isRTL ? 'استلام فوري من المحل' : 'Immediate Store Pickup',
                     country: 'Yemen'
@@ -824,7 +817,6 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
         }
         setEditingOrderId(receipt.id);
         setCheckoutName(receipt.formData?.name || '');
-        setCheckoutPhone(receipt.formData?.phone || '');
         setCustomDiscount(receipt.discount || 0);
         setPaymentMethod(receipt.paymentMethod || 'cash');
 
@@ -1758,20 +1750,13 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
 
                         {/* Customer Form and Totals Panel */}
                         <div className="p-4 border-t border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-white/5 space-y-4">
-                            {/* Optional Customer info */}
-                            <div className="grid grid-cols-2 gap-2">
+                            {/* Optional in-store customer name only; POS does not collect phone numbers */}
+                            <div className="grid grid-cols-1 gap-2">
                                 <input
                                     type="text"
                                     value={checkoutName}
                                     onChange={(e) => setCheckoutName(e.target.value)}
                                     placeholder={isRTL ? "اسم العميل (اختياري)" : "Customer name (optional)"}
-                                    className="bg-white dark:bg-[#0d0d0e] border border-gray-200 dark:border-white/5 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500 font-bold text-right"
-                                />
-                                <input
-                                    type="text"
-                                    value={checkoutPhone}
-                                    onChange={(e) => setCheckoutPhone(e.target.value)}
-                                    placeholder={isRTL ? "رقم الهاتف (اختياري)" : "Phone number (optional)"}
                                     className="bg-white dark:bg-[#0d0d0e] border border-gray-200 dark:border-white/5 rounded-xl px-3 py-2 text-xs outline-none focus:border-blue-500 font-bold text-right"
                                 />
                             </div>
