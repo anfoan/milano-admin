@@ -23,6 +23,9 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
     const [savingNewArrivals, setSavingNewArrivals] = useState(false);
     const [hasUnsavedNewArrivals, setHasUnsavedNewArrivals] = useState(false);
     const [draggedNewArrivalIndex, setDraggedNewArrivalIndex] = useState(null);
+    const [draggedVideoIndex, setDraggedVideoIndex] = useState(null);
+    const [hasUnsavedVideoOrder, setHasUnsavedVideoOrder] = useState(false);
+    const [savingVideoOrder, setSavingVideoOrder] = useState(false);
     const isRTL = lang === 'ar';
 
     useEffect(() => onSnapshot(collection(db, 'promotional_videos'), snap => {
@@ -112,6 +115,29 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
             setError('تعذر تغيير حالة الفيديو');
         }
     };
+    const dropVideo = (targetIndex) => {
+        if (draggedVideoIndex === null || draggedVideoIndex === targetIndex) return;
+        setVideos(current => {
+            const next = [...current];
+            const [movedVideo] = next.splice(draggedVideoIndex, 1);
+            next.splice(targetIndex, 0, movedVideo);
+            return next;
+        });
+        setHasUnsavedVideoOrder(true);
+        setDraggedVideoIndex(null);
+    };
+    const saveVideoOrder = async () => {
+        setSavingVideoOrder(true);
+        try {
+            await Promise.all(videos.map((video, index) => updateDoc(doc(db, 'promotional_videos', video.id), { order: index })));
+            setHasUnsavedVideoOrder(false);
+        } catch (err) {
+            console.error(err);
+            setError('تعذر حفظ ترتيب الفيديوهات');
+        } finally {
+            setSavingVideoOrder(false);
+        }
+    };
 
     return <div className="space-y-5 font-['Cairo']" dir={isRTL ? 'rtl' : 'ltr'}>
         <div className="rounded-[22px] border border-blue-400/30 bg-gradient-to-l from-[#172d69] to-[#13204b] text-white p-4 md:p-5 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
@@ -175,6 +201,24 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                 <input ref={inputRef} type="file" accept="video/mp4,video/webm,video/quicktime" multiple hidden onChange={handleUpload} />
             </div>
             {error && <div className="mt-4 p-3 rounded-xl bg-red-50 text-red-600 font-bold text-sm">{error}</div>}
+            <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/60 p-4 dark:border-blue-400/20 dark:bg-blue-400/5">
+                <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h3 className="text-sm font-black text-gray-900 dark:text-white">ترتيب ظهور الفيديوهات</h3>
+                        <p className="mt-1 text-xs font-bold text-gray-500 dark:text-gray-400">اسحب الفيديو إلى الموقع الذي تريده ليظهر بنفس الترتيب داخل المتجر.</p>
+                    </div>
+                    {hasUnsavedVideoOrder && <button type="button" onClick={saveVideoOrder} disabled={savingVideoOrder} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60">
+                        {savingVideoOrder ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} حفظ الترتيب
+                    </button>}
+                </div>
+                {videos.length > 0 && <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {videos.map((video, index) => <div key={`order-${video.id}`} draggable onDragStart={() => setDraggedVideoIndex(index)} onDragOver={event => event.preventDefault()} onDrop={() => dropVideo(index)} className="flex cursor-grab items-center gap-2 rounded-xl border border-blue-100 bg-white p-2 shadow-sm active:cursor-grabbing dark:border-white/10 dark:bg-white/5">
+                        <GripVertical size={16} className="shrink-0 text-gray-400" />
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[10px] font-black text-white">{index + 1}</span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-black text-gray-800 dark:text-white">{video.title || 'فيديو المتجر'}</span>
+                    </div>)}
+                </div>}
+            </div>
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                 {videos.map(video => <div key={video.id} className={`relative overflow-hidden rounded-2xl bg-gray-900 aspect-[9/16] border ${video.active === false ? 'border-red-300 opacity-70' : 'border-gray-200 dark:border-white/10'} group`}>
                     <button type="button" onClick={() => { setSelectedVideo(video); setSelectedMuted(true); }} className="absolute inset-0 z-10 cursor-pointer" aria-label="فتح الفيديو" />
