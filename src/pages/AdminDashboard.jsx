@@ -32,6 +32,7 @@ import AdminNotifications from '../components/admin/AdminNotifications'; // New 
 import AdminSidePanel from '../components/admin/AdminSidePanel'; // Side Panel
 import { disableAdminPush } from '../lib/pushNotifications';
 import { reconcileInventoryConsistency } from '../lib/inventoryConsistency';
+import { DEFAULT_STORE_URL } from '../lib/storeUrl';
 const DesignView = lazy(() => import('../components/admin/DesignView'));
 const ManualOrderView = lazy(() => import('../components/admin/ManualOrderView'));
 const FooterSettingsView = lazy(() => import('../components/admin/FooterSettingsView'));
@@ -134,7 +135,7 @@ const AdminDashboard = () => {
     useEffect(() => {
         // Real-time listener for general settings (currency)
         const unsubscribe = onSnapshot(doc(db, "settings", "general"), (docSnap) => {
-            if (docSnap.exists()) setGeneralSettings(docSnap.data());
+            if (docSnap.exists()) setGeneralSettings({ ...docSnap.data(), storeUrl: DEFAULT_STORE_URL });
         });
         const unsubscribeImages = onSnapshot(doc(db, "settings", "images"), (docSnap) => {
             if (docSnap.exists()) {
