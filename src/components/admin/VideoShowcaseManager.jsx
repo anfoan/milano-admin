@@ -30,7 +30,13 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
 
     useEffect(() => onSnapshot(collection(db, 'promotional_videos'), snap => {
         setVideos(snap.docs.map(item => ({ id: item.id, ...item.data() }))
-            .sort((a, b) => Number(a.order || 0) - Number(b.order || 0)));
+            .sort((a, b) => {
+                const orderDifference = Number(a.order ?? 0) - Number(b.order ?? 0);
+                if (orderDifference !== 0) return orderDifference;
+                const aTime = a.createdAt?.seconds || a.createdAt?._seconds || 0;
+                const bTime = b.createdAt?.seconds || b.createdAt?._seconds || 0;
+                return aTime - bTime;
+            }));
     }, err => { console.error(err); setError('تعذر تحميل الفيديوهات'); }), []);
 
     useEffect(() => {
