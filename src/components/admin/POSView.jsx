@@ -2061,7 +2061,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                         <th className="p-3 w-8 text-center">#</th>
                                         <th className="p-3 text-center translate-x-2">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
                                         <th className="p-3 text-start whitespace-nowrap">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
-                                        <th className="p-3 text-center -translate-x-8">{isRTL ? "الكمية" : "Qty"}</th>
+                                        <th className="p-3 text-center -translate-x-11">{isRTL ? "الكمية" : "Qty"}</th>
                                         <th className="p-3 text-start -translate-x-7">{isRTL ? "اسم العميل" : "Customer"}</th>
                                         <th className="p-3 text-center">{isRTL ? "طريقة الدفع" : "Payment"}</th>
                                         <th className="p-3 text-start">{isRTL ? "التاريخ والوقت" : "Date & Time"}</th>
@@ -2078,7 +2078,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                                 <td className="p-3 align-top whitespace-nowrap translate-x-6">
                                                     <div className="space-y-0.5 whitespace-nowrap">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx} className="whitespace-nowrap">{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
                                                 </td>
-                                                <td className="p-3 text-center font-sans font-black text-red-500 dark:text-red-400 -translate-x-8">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
+                                                <td className="p-3 text-center font-sans font-black text-red-500 dark:text-red-400 -translate-x-11">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
                                                 <td className="p-3 -translate-x-7">{receipt.formData?.name || '---'}</td>
                                                 <td className="p-3 text-center">
                                                     <span className={`px-2.5 py-1 rounded-md text-[10px] font-black ${
@@ -2101,14 +2101,14 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                                 <td className="p-3 font-sans font-black text-blue-600 dark:text-blue-400">
                                                     {formatReceiptAmount(receipt.total)} {getInvoiceCurrencyLabel(receipt)}
                                                 </td>
-                                                <td className="p-3">
+                                                <td className="p-3 text-center">
                                                     {receipt.status === 'cancelled' ? (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
+                                                        <span className="mx-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                                                             <span>{isRTL ? "مسترجع" : "Refunded"}</span>
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-green-100 dark:bg-green-500/15 text-green-600 dark:text-green-400">
+                                                        <span className="mx-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-green-100 dark:bg-green-500/15 text-green-600 dark:text-green-400">
                                                             <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
                                                             <span>{isRTL ? "مكتمل" : "Completed"}</span>
                                                         </span>
