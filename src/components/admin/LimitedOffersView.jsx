@@ -435,7 +435,18 @@ const LimitedOffersView = ({ lang = 'ar', generalSettings }) => {
         }
     };
 
+    const hasExistingOffer = (product) => {
+        const originalPrice = parsePrice(product?.price);
+        const discountedPrice = parsePrice(product?.priceAfterDiscount);
+        return Number(product?.discount || 0) > 0
+            || product?.hasOffer === true
+            || product?.isOfferPaused === true
+            || (originalPrice > 0 && discountedPrice > 0 && discountedPrice < originalPrice);
+    };
+
     const toggleProductSelection = (id) => {
+        const product = products.find(item => item.id === id);
+        if (hasExistingOffer(product)) return;
         if (selectedProducts.includes(id)) {
             setSelectedProducts(selectedProducts.filter(pid => pid !== id));
         } else {
@@ -896,18 +907,23 @@ const LimitedOffersView = ({ lang = 'ar', generalSettings }) => {
                                                 className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-900"
                                             />
                                             <div className="h-40 overflow-y-auto border border-gray-100 rounded-xl p-2 space-y-1 scrollbar-thin">
-                                                {products.filter(p => p.name.includes(searchQuery)).map(p => (
-                                                    <div
-                                                        key={p.id}
-                                                        onClick={() => toggleProductSelection(p.id)}
-                                                        className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${selectedProducts.includes(p.id) ? 'bg-blue-50 text-blue-600' : 'hover:bg-gray-50 text-gray-900'}`}
-                                                    >
-                                                        <div className={`w-4 h-4 rounded border flex items-center justify-center ${selectedProducts.includes(p.id) ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}`}>
-                                                            {selectedProducts.includes(p.id) && <Check size={12} className="text-white" />}
+                                                {products.filter(p => p.name.includes(searchQuery)).map(p => {
+                                                    const alreadyDiscounted = hasExistingOffer(p);
+                                                    return (
+                                                        <div
+                                                            key={p.id}
+                                                            onClick={() => toggleProductSelection(p.id)}
+                                                            aria-disabled={alreadyDiscounted}
+                                                            title={alreadyDiscounted ? (lang === 'ar' ? 'هذا المنتج عليه خصم مسبقاً' : 'This product already has a discount') : undefined}
+                                                            className={`flex items-center gap-2 p-2 rounded-lg transition-colors ${alreadyDiscounted ? 'cursor-not-allowed text-gray-400' : 'cursor-pointer'} ${selectedProducts.includes(p.id) ? 'bg-blue-50 text-blue-600' : alreadyDiscounted ? 'bg-gray-50/70' : 'hover:bg-gray-50 text-gray-900'}`}
+                                                        >
+                                                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${alreadyDiscounted ? 'bg-red-500 border-red-500' : selectedProducts.includes(p.id) ? 'bg-blue-500 border-blue-500' : 'border-gray-300'}`}>
+                                                                {!alreadyDiscounted && selectedProducts.includes(p.id) && <Check size={12} className="text-white" />}
+                                                            </div>
+                                                            <span className="text-sm font-bold truncate">{p.name}</span>
                                                         </div>
-                                                        <span className="text-sm font-bold truncate">{p.name}</span>
-                                                    </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </div>
                                     )}
