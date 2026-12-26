@@ -220,9 +220,10 @@ const VideoShowcaseManager = ({ lang = 'ar', mode = 'videos', onBack }) => {
                 </div>}
             </div>
             <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                {videos.map(video => <div key={video.id} className={`relative overflow-hidden rounded-2xl bg-gray-900 aspect-[9/16] border ${video.active === false ? 'border-red-300 opacity-70' : 'border-gray-200 dark:border-white/10'} group`}>
+                {videos.map((video, index) => <div key={video.id} className={`relative overflow-hidden rounded-2xl bg-gray-900 aspect-[9/16] border ${video.active === false ? 'border-red-300 opacity-70' : 'border-gray-200 dark:border-white/10'} group`}>
                     <button type="button" onClick={() => { setSelectedVideo(video); setSelectedMuted(true); }} className="absolute inset-0 z-10 cursor-pointer" aria-label="فتح الفيديو" />
                     <video src={optimizeVideoUrl(video.url)} muted loop playsInline autoPlay preload="auto" className="w-full h-full object-cover" />
+                    <div className="absolute left-1/2 top-2 z-20 -translate-x-1/2 rounded-full bg-blue-600/95 px-3 py-1 text-[10px] font-black text-white shadow-lg backdrop-blur-sm">الترتيب {index + 1}</div>
                     <div className="absolute inset-x-2 top-2 z-20 flex justify-between items-center"><button type="button" onClick={() => toggleVideo(video)} className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[9px] font-black text-white ${video.active === false ? 'bg-red-500' : 'bg-emerald-500'}`}><Power size={12} />{video.active === false ? 'معطل' : 'نشط'}</button><button type="button" onClick={() => removeVideo(video.id)} className="w-8 h-8 rounded-lg bg-red-500/90 text-white flex items-center justify-center"><Trash2 size={15} /></button></div>
                     <div className="absolute inset-x-2 bottom-2 z-20 rounded-lg bg-black/60 text-white text-[10px] font-bold p-2 truncate">{video.title || 'فيديو المتجر'}</div>
                     <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Play size={28} className="text-white drop-shadow" /></div>
