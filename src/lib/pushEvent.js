@@ -1,7 +1,7 @@
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 
-const ADMIN_PUSH_EVENT_ENDPOINT = '/api/push/event';
+const ADMIN_PUSH_EVENT_ENDPOINT = 'https://milano-admin.pages.dev/api/push/event';
 
 const send = (payload) => fetch(ADMIN_PUSH_EVENT_ENDPOINT, {
   method: 'POST',

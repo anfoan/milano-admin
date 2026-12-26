@@ -1,4 +1,4 @@
-const ADMIN_PUSH_ENDPOINT = '/api/push/order';
+const ADMIN_PUSH_ENDPOINT = 'https://milano-admin.pages.dev/api/push/order';
 
 export const notifyAdminOfNewOrder = (order, source = 'pos') => fetch(ADMIN_PUSH_ENDPOINT, {
   method: 'POST',

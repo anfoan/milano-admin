@@ -1,8 +1,8 @@
 import { addDoc, collection, getDocs, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { db } from './firebase';
 
-const PUSH_CONFIG_URL = '/api/push/config';
-const PUSH_SUBSCRIBE_URL = '/api/push/subscribe';
+const PUSH_CONFIG_URL = 'https://milano-admin.pages.dev/api/push/config';
+const PUSH_SUBSCRIBE_URL = 'https://milano-admin.pages.dev/api/push/subscribe';
 
 const decodeVapidKey = (value) => {
   const normalized = `${value}${'='.repeat((4 - (value.length % 4)) % 4)}`.replace(/-/g, '+').replace(/_/g, '/');
