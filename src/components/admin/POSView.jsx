@@ -1680,8 +1680,8 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                     <div key={`${item.id}-${item.selectedSize}-${item.selectedColor}-${index}`} className="p-3 bg-gray-50/50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/5 flex flex-col gap-2 relative overflow-hidden group">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="flex items-center gap-2 flex-1 min-w-0">
-                                                <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white">
-                                                    <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                                                <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-white">
+                                                    <img src={item.image} alt={item.title} className="w-full h-full object-contain p-0.5" />
                                                 </div>
                                                 <div className="flex-1 min-w-0">
                                                     <h4 className="text-xs font-black text-gray-800 dark:text-white truncate" title={item.title}>
