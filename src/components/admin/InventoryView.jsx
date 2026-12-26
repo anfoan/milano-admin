@@ -618,7 +618,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
 
                     {/* AUDIT MODE: special layout showing sizes */}
                     {filter === 'audit' ? (
-                        <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} font-bold border-collapse`}>
+                        <table className={`w-full min-w-[760px] whitespace-nowrap ${isRTL ? 'text-right' : 'text-left'} font-bold border-collapse`}>
                             <thead className="bg-purple-50 text-[11px] font-black text-purple-700 uppercase tracking-widest border-b-2 border-purple-100">
                                 <tr style={{ height: '44px' }}>
                                     <th className="px-4 text-center" style={{ width: '5%' }}>#</th>
@@ -679,7 +679,7 @@ const InventoryView = ({ lang = 'ar', generalSettings }) => {
                         </table>
                     ) : (
                         /* REGULAR TABLE (all, available, near, out) */
-                        <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} font-bold border-collapse`}>
+                        <table className={`w-full min-w-[1180px] whitespace-nowrap ${isRTL ? 'text-right' : 'text-left'} font-bold border-collapse`}>
                             <thead className="bg-gray-50 text-[11px] font-black text-gray-400 uppercase tracking-widest border-b-2 border-gray-100">
                                 <tr style={{ height: '44px' }}>
                                     <th className="px-3 text-center" style={{ width: '4%' }}>#</th>
