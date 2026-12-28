@@ -569,7 +569,7 @@ const AdminDashboard = () => {
                             {!isWorker && <AdminNotifications lang={lang} />}
 
                             <a
-                                href={generalSettings?.storeUrl || 'https://milano2.netlify.app/'}
+                                href={generalSettings?.storeUrl || DEFAULT_STORE_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 title={txt.your_store}
