@@ -91,17 +91,19 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     const [editingBondId, setEditingBondId] = useState(null);
     const [savingBond, setSavingBond] = useState(false);
 
-    const predefinedCategories = ['Utilities', 'Rent', 'Salaries', 'Maintenance'];
+    const predefinedCategories = ['Daily', 'Utilities', 'Rent', 'Salaries', 'Maintenance', 'Operating'];
 
     const [isCustomCategory, setIsCustomCategory] = useState(false);
     const [customCategoryText, setCustomCategoryText] = useState('');
 
     // Categories translation mapping
     const categoriesMap = {
+        Daily: isRTL ? 'مصاريف يومية' : 'Daily Expenses',
         Utilities: isRTL ? 'فواتير وخدمات' : 'Utilities',
         Rent: isRTL ? 'إيجار' : 'Rent',
         Salaries: isRTL ? 'رواتب' : 'Salaries',
         Maintenance: isRTL ? 'صيانة' : 'Maintenance',
+        Operating: isRTL ? 'مصاريف تشغيلية' : 'Operating Expenses',
         Other: isRTL ? 'أخرى' : 'Other'
     };
 
@@ -1913,10 +1915,12 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                                         }}
                                         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-[#2c2c2e] dark:text-white font-bold"
                                     >
+                                        <option value="Daily">{categoriesMap.Daily}</option>
                                         <option value="Utilities">{categoriesMap.Utilities}</option>
                                         <option value="Rent">{categoriesMap.Rent}</option>
                                         <option value="Salaries">{categoriesMap.Salaries}</option>
                                         <option value="Maintenance">{categoriesMap.Maintenance}</option>
+                                        <option value="Operating">{categoriesMap.Operating}</option>
                                         <option value="custom">{isRTL ? 'يدوي (كتابة تصنيف جديد)' : 'Manual (Write new category)'}</option>
                                     </select>
                                     {isCustomCategory && (
