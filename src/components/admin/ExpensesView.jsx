@@ -1020,8 +1020,8 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   body { font-family: 'Cairo', sans-serif; padding: 15px; background: #fff; }
                   h2 { text-align: center; margin-bottom: 25px; font-weight: 900; }
                   .report-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 14px; direction: ltr; }
-                  .report-left { display: flex; align-items: flex-start; gap: 12px; direction: ltr; }
-                  .store-image { width: 70px; height: 70px; object-fit: cover; border-radius: 12px; }
+                  .report-left { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; direction: ltr; }
+                  .store-image { width: 70px; height: 70px; margin-left: 16px; object-fit: cover; border-radius: 12px; }
                   .report-info { padding-top: 2px; font-weight: 600; font-size: 14px; line-height: 1.8; text-align: left; direction: rtl; white-space: nowrap; }
                   .business-details { text-align: right; direction: rtl; font-weight: 700; font-size: 13px; line-height: 1.8; }
                   table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
