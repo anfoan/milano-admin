@@ -1580,7 +1580,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                             <tr>
                                 <td colSpan={7} className="px-3 py-2.5 text-center whitespace-nowrap">
                                     <span className="mx-auto flex w-[45%] min-w-[200px] items-center justify-center gap-2 rounded-lg bg-red-50/70 py-2.5 font-black dark:bg-red-500/10">
-                                        <span className="font-bold text-gray-500 dark:text-gray-400">{isRTL ? 'الإجمالي' : 'Total'}</span>
+                                        <span className="font-bold text-gray-500 dark:text-gray-400">{isRTL ? 'إجمالي المصروفات:' : 'Total expenses:'}</span>
                                         <span className="text-red-600 dark:text-red-300">{formatStoredAmount(totalExpenses, currency)} {getCurrencyLabel(displayCurrency)}</span>
                                     </span>
                                 </td>
