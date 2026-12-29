@@ -1019,8 +1019,11 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   @page { size: A4 portrait; margin: 8mm 10mm; }
                   body { font-family: 'Cairo', sans-serif; padding: 15px; background: #fff; }
                   h2 { text-align: center; margin-bottom: 25px; font-weight: 900; }
-                  .business-details { text-align: right; direction: rtl; font-weight: 700; font-size: 13px; line-height: 1.8; margin-bottom: 8px; }
-                  .report-info { margin-bottom: 20px; font-weight: 600; font-size: 14px; text-align: left; direction: rtl; }
+                  .report-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 14px; direction: ltr; }
+                  .report-left { display: flex; align-items: flex-start; gap: 12px; direction: ltr; }
+                  .store-image { width: 70px; height: 70px; object-fit: cover; border-radius: 12px; }
+                  .report-info { padding-top: 2px; font-weight: 600; font-size: 14px; line-height: 1.8; text-align: left; direction: rtl; white-space: nowrap; }
+                  .business-details { text-align: right; direction: rtl; font-weight: 700; font-size: 13px; line-height: 1.8; }
                   table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; margin-top: 15px; }
                   th { background: #f3f4f6; padding: 8px 6px; text-align: right; border: 1px solid #e5e7eb; border-bottom: 2px solid #ccc; font-weight: 700; white-space: nowrap; }
                   td { padding: 8px 6px; border: 1px solid #e5e7eb; }
@@ -1033,20 +1036,25 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
           </head>
           <body>
               <button class="print-btn" onclick="window.print()" style="padding: 10px 20px; background: #111827; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-bottom: 20px;">طباعة التقرير</button>
-              <div class="business-details">
-                  <div>${generalSettings?.businessName || generalSettings?.storeName || ''}</div>
-                  <div>${generalSettings?.storeAddress || generalSettings?.address || ''}</div>
-                  <div>${generalSettings?.phoneNumber || generalSettings?.phone || ''}</div>
+              <div class="report-header">
+                  <div class="report-left">
+                      <img class="store-image" src="${generalSettings?.profileImage || generalSettings?.storeLogo || generalSettings?.invoiceLogo || '/logo-rounded.png'}" alt="شعار ميلانو" />
+                      <div class="report-info">
+                          <div>تاريخ التقرير: ${toEnglishDigits(new Date().toLocaleDateString('ar-YE'))}</div>
+                          <div>الفترة المحددة: ${expensesPeriod === 'all' ? 'الكل' :
+                        expensesPeriod === 'week' ? 'الأسبوع الحالي' :
+                            expensesPeriod === 'month' ? 'الشهر الحالي' :
+                                expensesPeriod === 'year' ? 'السنة الحالية' : expensesPeriod
+                    }</div>
+                      </div>
+                  </div>
+                  <div class="business-details">
+                      <div>${generalSettings?.businessName || generalSettings?.storeName || ''}</div>
+                      <div>${generalSettings?.storeAddress || generalSettings?.address || ''}</div>
+                      <div>${generalSettings?.phoneNumber || generalSettings?.phone || ''}</div>
+                  </div>
               </div>
               <h2>تقرير المصروفات المفلترة</h2>
-              <div class="report-info">
-                  <div>تاريخ التقرير: ${toEnglishDigits(new Date().toLocaleDateString('ar-YE'))}</div>
-                  <div>الفترة المحددة: ${expensesPeriod === 'all' ? 'الكل' :
-                expensesPeriod === 'week' ? 'الأسبوع الحالي' :
-                    expensesPeriod === 'month' ? 'الشهر الحالي' :
-                        expensesPeriod === 'year' ? 'السنة الحالية' : expensesPeriod
-            }</div>
-              </div>
               
               <table>
                   <thead>
