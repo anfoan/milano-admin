@@ -58,7 +58,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     const [currentExpense, setCurrentExpense] = useState({
         title: '',
         amount: '',
-        category: 'Utilities',
+        category: 'Daily',
         date: new Date().toISOString().split('T')[0],
         description: '',
         paymentMethod: 'cash',
@@ -91,7 +91,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     const [editingBondId, setEditingBondId] = useState(null);
     const [savingBond, setSavingBond] = useState(false);
 
-    const predefinedCategories = ['Daily', 'Utilities', 'Rent', 'Salaries', 'Maintenance', 'Operating'];
+    const predefinedCategories = ['Daily', 'Operating', 'Delivery', 'Utilities', 'Rent', 'Salaries', 'Maintenance'];
 
     const [isCustomCategory, setIsCustomCategory] = useState(false);
     const [customCategoryText, setCustomCategoryText] = useState('');
@@ -99,11 +99,12 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     // Categories translation mapping
     const categoriesMap = {
         Daily: isRTL ? 'مصاريف يومية' : 'Daily Expenses',
-        Utilities: isRTL ? 'فواتير وخدمات' : 'Utilities',
-        Rent: isRTL ? 'إيجار' : 'Rent',
-        Salaries: isRTL ? 'رواتب' : 'Salaries',
-        Maintenance: isRTL ? 'صيانة' : 'Maintenance',
         Operating: isRTL ? 'مصاريف تشغيلية' : 'Operating Expenses',
+        Delivery: isRTL ? 'مصاريف توصيل' : 'Delivery Expenses',
+        Utilities: isRTL ? 'فواتير وخدمات' : 'Utilities',
+        Rent: isRTL ? 'إجار المحل' : 'Shop Rent',
+        Salaries: isRTL ? 'رواتب الموظفين' : 'Employee Salaries',
+        Maintenance: isRTL ? 'صيانة للمحل' : 'Shop Maintenance',
         Other: isRTL ? 'أخرى' : 'Other'
     };
 
@@ -272,7 +273,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
         setCurrentExpense({
             title: '',
             amount: '',
-            category: 'Utilities',
+            category: 'Daily',
             date: new Date().toISOString().split('T')[0],
             description: '',
             paymentMethod: 'cash',
@@ -1916,11 +1917,12 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                                         className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-[#2c2c2e] dark:text-white font-bold"
                                     >
                                         <option value="Daily">{categoriesMap.Daily}</option>
+                                        <option value="Operating">{categoriesMap.Operating}</option>
+                                        <option value="Delivery">{categoriesMap.Delivery}</option>
                                         <option value="Utilities">{categoriesMap.Utilities}</option>
                                         <option value="Rent">{categoriesMap.Rent}</option>
                                         <option value="Salaries">{categoriesMap.Salaries}</option>
                                         <option value="Maintenance">{categoriesMap.Maintenance}</option>
-                                        <option value="Operating">{categoriesMap.Operating}</option>
                                         <option value="custom">{isRTL ? 'يدوي (كتابة تصنيف جديد)' : 'Manual (Write new category)'}</option>
                                     </select>
                                     {isCustomCategory && (
