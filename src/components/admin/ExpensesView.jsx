@@ -20,6 +20,7 @@ import { useCurrency } from '../../context/CurrencyContext';
 import { safeSessionGet, safeJsonParse } from '../../lib/safeStorage';
 
 const toEnglishDigits = (value) => String(value ?? '').replace(/[٠-٩]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+const toArabicDigits = (value) => String(value ?? '').replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 const formatDateField = (value) => toEnglishDigits(value).replace(/-/g, '/');
 const recordCreatedMillis = (record) => {
     const createdAt = record?.createdAt;
@@ -645,12 +646,25 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   }
                   .amount-box {
                       border: 3px solid #111827;
-                      padding: 10px 30px;
-                      font-size: 24px;
+                      padding: 8px 22px;
+                      font-size: 21px;
                       font-weight: 950;
                       background: #f9fafb;
                       border-radius: 14px;
                       box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+                      direction: ltr;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 10px;
+                  }
+                  .amount-currency {
+                      direction: rtl;
+                      font-family: 'Cairo', sans-serif;
+                      white-space: nowrap;
+                  }
+                  .amount-number {
+                      direction: ltr;
+                      white-space: nowrap;
                   }
                   .footer-signatures {
                       display: flex;
@@ -747,7 +761,10 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                       </div>
                       <div class="field-row">
                           <span class="field-label">مبلغ وقدره:</span>
-                          <span class="field-value">${bond.amount ? bond.amount.toLocaleString() : '0'} ${getCurrencyLabel(bond.currency || 'YER')}</span>
+                          <span class="field-value" style="direction:ltr; text-align:right;">
+                              <span class="amount-currency">${getCurrencyLabel(bond.currency || 'YER')}</span>
+                              <span class="amount-number">${bond.amount ? bond.amount.toLocaleString('en-US') : '0'}</span>
+                          </span>
                       </div>
                       <div class="field-row">
                           <span class="field-label">طريقة الدفع:</span>
@@ -761,7 +778,8 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   
                   <div class="amount-container">
                       <div class="amount-box">
-                          ${bond.amount ? bond.amount.toLocaleString() : '0'} ${bond.currency || 'YER'}
+                          <span class="amount-currency">${getCurrencyLabel(bond.currency || 'YER')}</span>
+                          <span class="amount-number">${bond.amount ? bond.amount.toLocaleString('en-US') : '0'}</span>
                       </div>
                   </div>
                   
@@ -2128,12 +2146,13 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                                     <div>
                                         <label className="block text-xs font-black text-gray-400 mb-1">{isRTL ? 'مبلغ السند' : 'Amount'}</label>
                                         <input
-                                            type="number"
+                                            type="text"
+                                            inputMode="numeric"
+                                            dir="rtl"
                                             required
-                                            min="0"
-                                            value={currentBond.amount}
-                                            onChange={(e) => setCurrentBond({ ...currentBond, amount: e.target.value })}
-                                            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-[#2c2c2e] dark:text-white font-bold"
+                                            value={toArabicDigits(currentBond.amount)}
+                                            onChange={(e) => setCurrentBond({ ...currentBond, amount: toEnglishDigits(e.target.value).replace(/[^0-9]/g, '') })}
+                                            className="w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-[#2c2c2e] dark:text-white font-bold"
                                         />
                                     </div>
                                     <div>
@@ -2146,6 +2165,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                                             <option value="YER">{currencyLabels.YER}</option>
                                             <option value="SAR">{currencyLabels.SAR}</option>
                                             <option value="USD">{currencyLabels.USD}</option>
+                                            <option value="AED">{currencyLabels.AED}</option>
                                         </select>
                                     </div>
                                 </div>
