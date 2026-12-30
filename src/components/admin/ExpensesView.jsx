@@ -365,7 +365,13 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     };
 
     // Bond Handlers
-    const generateBondNumber = (type) => `${type === 'receipt' ? 'QB' : 'SR'}-${Date.now().toString().slice(-6)}`;
+    const getBondPrefix = (type) => type === 'receipt' ? 'QB' : 'SR';
+    const getDisplayBondNumber = (bond) => {
+        const number = String(bond?.number || '').trim();
+        const suffix = number.replace(/^[A-Za-z]+-/, '') || Date.now().toString().slice(-6);
+        return `${getBondPrefix(bond?.type)}-${suffix}`;
+    };
+    const generateBondNumber = (type) => `${getBondPrefix(type)}-${Date.now().toString().slice(-6)}`;
     const handleAddBondClick = (type) => {
         const bondType = type || bondsTab;
         setCurrentBond({
@@ -387,7 +393,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
 
     const handleEditBondClick = (bond) => {
         setCurrentBond({
-            number: bond.number || '',
+            number: getDisplayBondNumber(bond),
             type: bond.type,
             date: bond.date,
             time: bond.time || new Date().toTimeString().slice(0, 5),
@@ -485,7 +491,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
           <!DOCTYPE html>
           <html dir="${direction}">
           <head>
-              <title>${title} #${bond.number || ''}</title>
+              <title>${title} #${getDisplayBondNumber(bond)}</title>
               <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;950&display=swap" rel="stylesheet">
               <style>
                   body {
@@ -759,7 +765,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   <div class="content-fields">
                       <div class="field-row">
                           <span class="field-label">رقم السند:</span>
-                          <span class="field-value" dir="ltr">${bond.number || ''}</span>
+                          <span class="field-value" dir="ltr">${getDisplayBondNumber(bond)}</span>
                       </div>
                       <div class="field-row">
                           <span class="field-label">${bond.type === 'receipt' ? 'استلمنا من السيد' : 'صرفنا إلى السيد'}:</span>
@@ -874,7 +880,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                       ${allFilteredBondsForTotals.map((bond, idx) => `
                           <tr>
                               <td>${idx + 1}</td>
-                              <td style="font-weight: bold;">${bond.number}</td>
+                              <td style="font-weight: bold;">${getDisplayBondNumber(bond)}</td>
                               <td>${bond.entityName}</td>
                               <td class="${bond.type === 'receipt' ? 'receipt-val' : 'payment-val'}">
                                   ${bond.type === 'receipt' ? 'سند قبض' : 'سند صرف'}
@@ -956,7 +962,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                       ${receiptBonds.map((bond, idx) => `
                           <tr>
                               <td>${idx + 1}</td>
-                              <td style="font-weight: bold;">${bond.number}</td>
+                              <td style="font-weight: bold;">${getDisplayBondNumber(bond)}</td>
                               <td>${bond.entityName}</td>
                               <td>${toEnglishDigits(bond.date)}</td>
                               <td>${getPaymentLabel(bond.paymentMethod)}</td>
@@ -1019,7 +1025,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                       ${paymentBonds.map((bond, idx) => `
                           <tr>
                               <td>${idx + 1}</td>
-                              <td style="font-weight: bold;">${bond.number}</td>
+                              <td style="font-weight: bold;">${getDisplayBondNumber(bond)}</td>
                               <td>${bond.entityName}</td>
                               <td>${toEnglishDigits(bond.date)}</td>
                               <td>${getPaymentLabel(bond.paymentMethod)}</td>
@@ -1792,7 +1798,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                             {filteredBonds.map((bond, idx) => (
                                 <tr key={bond.id} className="hover:bg-gray-50 dark:hover:bg-white/[0.01] transition-all">
                                     <td className="px-3 py-2.5 text-start text-gray-400">{idx + 1}</td>
-                                    <td className="px-3 py-2.5 text-start text-gray-900 dark:text-white font-mono whitespace-nowrap">{bond.number}</td>
+                                    <td className="px-3 py-2.5 text-start text-gray-900 dark:text-white font-mono whitespace-nowrap">{getDisplayBondNumber(bond)}</td>
                                     <td className="w-[150px] max-w-[150px] px-3 py-2.5 text-center align-middle text-gray-900 dark:text-white whitespace-nowrap truncate" title={bond.entityName}>{bond.entityName}</td>
                                     <td className="w-[150px] px-3 py-2.5 text-center align-middle text-gray-500 whitespace-nowrap">
                                         {getEntityLabel(bond.entityType)}
