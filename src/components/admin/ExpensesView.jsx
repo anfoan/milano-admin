@@ -1163,7 +1163,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
         }
 
         const direction = 'rtl';
-        const title = 'سند صرف';
+        const title = 'سند مصروفات';
         const titleBg = '#fef2f2';
         const titleColor = '#991b1b';
         const titleBorder = '#ef4444';
