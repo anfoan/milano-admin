@@ -1838,7 +1838,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                                         </span>
                                     </td>
                                     <td className={`w-[150px] px-3 py-2.5 text-end font-extrabold whitespace-nowrap transform translate-x-3 ${bond.type === 'receipt' ? 'text-green-500' : 'text-red-500'}`}>
-                                        <span className="inline-flex min-w-[130px] justify-end">{toArabicDigits(formatStoredAmount(bond.amount, bond.currency || currency))} {getCurrencyLabel(displayCurrency)}</span>
+                                        <span className="inline-flex min-w-[130px] justify-end">{formatStoredAmount(bond.amount, bond.currency || currency)} {getCurrencyLabel(displayCurrency)}</span>
                                     </td>
                                     <td className="px-3 py-2.5 text-center">
                                         <div className="flex items-center justify-center gap-1">
