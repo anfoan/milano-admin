@@ -21,6 +21,14 @@ import { safeSessionGet, safeJsonParse } from '../../lib/safeStorage';
 
 const toEnglishDigits = (value) => String(value ?? '').replace(/[٠-٩]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
 const formatDateField = (value) => toEnglishDigits(value).replace(/-/g, '/');
+const recordCreatedMillis = (record) => {
+    const createdAt = record?.createdAt;
+    const createdMillis = createdAt?.toMillis?.() || (createdAt?.seconds ? createdAt.seconds * 1000 : new Date(createdAt || 0).getTime());
+    if (Number.isFinite(createdMillis) && createdMillis > 0) return createdMillis;
+    const fallbackMillis = new Date(`${record?.date || '1970-01-01'}T${record?.time || '23:59:59'}`).getTime();
+    return Number.isFinite(fallbackMillis) ? fallbackMillis : 0;
+};
+const newestRecordFirst = (first, second) => recordCreatedMillis(second) - recordCreatedMillis(first) || String(second.id || '').localeCompare(String(first.id || ''));
 const formatTimeField = (value) => {
     const [rawHour, minute = '00'] = String(value || '00:00').split(':');
     const hour = Number(rawHour);
@@ -154,7 +162,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                 id: doc.id,
                 ...doc.data()
             }));
-            setExpenses(list);
+            setExpenses(list.sort(newestRecordFirst));
         }, (err) => {
             console.error("Error loading expenses:", err);
         });
@@ -170,7 +178,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                 id: doc.id,
                 ...doc.data()
             }));
-            setBonds(list);
+            setBonds(list.sort(newestRecordFirst));
         }, (err) => {
             console.error("Error loading bonds:", err);
         });
