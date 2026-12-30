@@ -365,10 +365,12 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     };
 
     // Bond Handlers
+    const generateBondNumber = (type) => `${type === 'receipt' ? 'QB' : 'SR'}-${Date.now().toString().slice(-6)}`;
     const handleAddBondClick = (type) => {
+        const bondType = type || bondsTab;
         setCurrentBond({
-            number: `BND-${Date.now().toString().slice(-6)}`,
-            type: type || bondsTab,
+            number: generateBondNumber(bondType),
+            type: bondType,
             date: new Date().toISOString().split('T')[0],
             time: new Date().toTimeString().slice(0, 5),
             entityName: '',
@@ -408,7 +410,7 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
         const entityTypeValue = currentBond.entityType;
 
         const payload = {
-            number: currentBond.number || `BND-${Date.now().toString().slice(-6)}`,
+            number: currentBond.number || generateBondNumber(currentBond.type),
             type: currentBond.type,
             date: currentBond.date,
             time: currentBond.time,
@@ -755,6 +757,10 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
                   <hr class="divider" />
                   
                   <div class="content-fields">
+                      <div class="field-row">
+                          <span class="field-label">رقم السند:</span>
+                          <span class="field-value" dir="ltr">${bond.number || ''}</span>
+                      </div>
                       <div class="field-row">
                           <span class="field-label">${bond.type === 'receipt' ? 'استلمنا من السيد' : 'صرفنا إلى السيد'}:</span>
                           <span class="field-value">${bond.entityName || ''}</span>
