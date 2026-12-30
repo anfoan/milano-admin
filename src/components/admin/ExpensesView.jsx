@@ -368,10 +368,30 @@ const ExpensesView = ({ lang = 'ar', generalSettings }) => {
     const getBondPrefix = (type) => type === 'receipt' ? 'QB' : 'SR';
     const getDisplayBondNumber = (bond) => {
         const number = String(bond?.number || '').trim();
+        if (/^BND-\d+$/i.test(number)) {
+            const legacyBonds = bonds
+                .filter(item => item.type === bond?.type && /^BND-\d+$/i.test(String(item.number || '').trim()))
+                .sort((first, second) => recordCreatedMillis(first) - recordCreatedMillis(second));
+            const legacyIndex = legacyBonds.findIndex(item => item.id === bond?.id);
+            if (legacyIndex >= 0) {
+                return `${getBondPrefix(bond?.type)}-${String(getBondSequenceStart(bond?.type) + legacyIndex).padStart(6, '0')}`;
+            }
+        }
         const suffix = number.replace(/^[A-Za-z]+-/, '') || Date.now().toString().slice(-6);
         return `${getBondPrefix(bond?.type)}-${suffix}`;
     };
-    const generateBondNumber = (type) => `${getBondPrefix(type)}-${Date.now().toString().slice(-6)}`;
+    const getBondSequenceStart = (type) => type === 'receipt' ? 932225 : 831817;
+    const generateBondNumber = (type) => {
+        const prefix = getBondPrefix(type);
+        const sequenceStart = getBondSequenceStart(type);
+        const highestExistingNumber = bonds
+            .filter(bond => bond.type === type)
+            .map(bond => String(bond.number || '').match(/^(?:QB|SR|BND)-(\d+)$/)?.[1])
+            .map(value => Number(value))
+            .filter(value => Number.isInteger(value) && value >= sequenceStart)
+            .reduce((highest, value) => Math.max(highest, value), sequenceStart - 1);
+        return `${prefix}-${String(highestExistingNumber + 1).padStart(6, '0')}`;
+    };
     const handleAddBondClick = (type) => {
         const bondType = type || bondsTab;
         setCurrentBond({
