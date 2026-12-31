@@ -120,7 +120,7 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
     const activeAccounts = data.accounts.filter(account => !account.archived);
     const cashBox = data.cashBoxes.find(box => box.id === currency) || { name: text('صندوق عهدة المبيعات', 'Employee Cash Box'), hidden: false, revision: -1 };
     const selectedAccount = activeAccounts.find(item => item.id === draft.accountId);
-    const paymentOptions = [{ id: 'card', name: text('محفظة جيب', 'Jib Wallet') }, ...data.methods.map(method => ({ id: String(method.id || method.value || '').toLowerCase(), name: method.name || method.label || method.title || method.id })).filter(method => method.id && method.id !== 'transfer')];
+    const paymentOptions = [{ id: 'card', name: text('محفظة جيب', 'Jib Wallet') }, ...data.methods.map(method => ({ id: String(method.id || method.value || '').toLowerCase(), name: method.name || method.label || method.title || method.id })).filter(method => method.id && method.id !== 'transfer')].filter((method, index, options) => options.findIndex(item => item.id === method.id) === index);
 
     const openModal = type => {
         setError('');
