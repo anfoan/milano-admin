@@ -86,7 +86,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         week: 'أسبوع', month: 'شهر 1', quarter: '3 شهور', half: '6 شهور', year: 'سنة', custom: 'فترة مخصصة',
         weekDetail: 'أسبوع (آخر 7 أيام)', monthDetail: 'شهر (آخر 30 يوم)', quarterDetail: '3 شهور', halfDetail: '6 شهور', yearDetail: 'سنة حالية', customDetail: 'فترة مخصصة',
         currentStock: 'الرصيد الحالي للمخزون', purchases: 'إجمالي المشتريات', expenses: 'إجمالي المصروفات', sales: 'إجمالي المبيعات', revenue: 'إجمالي الإيرادات', profit: 'صافي الربح',
-        stockHint: 'إجمالي قيمة بضاعة المستودع والمحل', purchasesHint: 'فواتير شراء الأصناف الموردة', expensesHint: 'جميع مصروفات النظام وسندات الصرف', salesHint: 'مبيعات نقطة البيع والمتجر والطلبات الخارجية', revenueHint: 'مبيعات الطلبات وسندات القبض المحصلة', profitHint: 'الإيرادات ناقص التكاليف والمصروفات',
+        stockHint: 'إجمالي قيمة بضاعة المستودع والمحل', purchasesHint: 'فواتير شراء الأصناف الموردة', expensesHint: 'جميع مصروفات النظام وسندات الصرف', salesHint: 'مبيعات الفواتير المكتملة من نقطة البيع والمتجر والطلبات الخارجية', revenueHint: 'مبيعات الفواتير المكتملة وسندات القبض المحصلة', profitHint: 'إيرادات الفواتير المكتملة ناقص التكاليف والمصروفات',
         stockBadge: 'مخزون متاح', purchasesBadge: 'عدد الفواتير', expensesBadge: 'مصروفات تشغيل', salesBadge: 'عدد العمليات', revenueBadge: 'المبيعات + سندات القبض', profitBadge: 'هامش ربح',
         chartTitle: 'الأرباح والمبيعات', chartPeriod: 'رسم بياني تفاعلي يوضح مقارنة المبيعات والمشتريات والمصروفات وصافي الربح',
         search: 'ابحث في العمليات المالية...', all: 'الكل', transactionCount: 'عملية معروضة', paymentMethod: 'طريقة الدفع', cash: 'نقدي / كاش', wallet: 'محفظة جيب', transfer: 'تحويل بنكي',
@@ -105,7 +105,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         period: 'Active period:', week: 'Week', month: '1 Month', quarter: '3 Months', half: '6 Months', year: 'Year', custom: 'Custom range',
         weekDetail: 'Week (last 7 days)', monthDetail: 'Month (last 30 days)', quarterDetail: '3 months', halfDetail: '6 months', yearDetail: 'Current year', customDetail: 'Custom range',
         currentStock: 'Current inventory balance', purchases: 'Total purchases', expenses: 'Total expenses', sales: 'Total sales', revenue: 'Total revenue', profit: 'Net profit',
-        stockHint: 'Current value of products in stock', purchasesHint: 'Stock purchase invoices in period', expensesHint: 'Operating expenses and vouchers', salesHint: 'Recorded sales invoices', revenueHint: 'Order sales plus collected receipt bonds', profitHint: 'Revenue less costs and expenses',
+        stockHint: 'Current value of products in stock', purchasesHint: 'Stock purchase invoices in period', expensesHint: 'Operating expenses and vouchers', salesHint: 'Completed invoices from POS, storefront, and external orders', revenueHint: 'Completed invoice sales plus collected receipt bonds', profitHint: 'Completed-invoice revenue less costs and expenses',
         stockBadge: 'Live inventory', purchasesBadge: 'Invoices', expensesBadge: 'Operating expenses', salesBadge: 'Transactions', revenueBadge: 'Sales + receipt bonds', profitBadge: 'Approx. margin',
         chartTitle: 'Profit and sales', chartPeriod: 'Interactive comparison of sales, purchases, expenses, and net profit', search: 'Search financial transactions...', all: 'All', transactionCount: 'transactions shown', paymentMethod: 'Payment method', cash: 'Cash', wallet: 'Wallet / card', transfer: 'Bank transfer',
         salesType: 'Sales', purchaseType: 'Purchases', expenseType: 'Expenses', receiptType: 'Receipt bonds', paymentType: 'Payment bonds',
@@ -167,6 +167,10 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const text = normalizedText(status);
         return ['cancelled', 'canceled', 'ملغي', 'ملغى'].some(value => text.includes(value)) || text.includes('إلغاء');
     };
+    const isCompletedOrder = (order) => {
+        const status = normalizedText(order?.status);
+        return ['completed', 'complete', 'مكتمل'].includes(status);
+    };
     const isReceiptBond = (bond) => {
         const type = normalizedText(bond?.type);
         return ['receipt', 'receive', 'income', 'revenue', 'قبض', 'سند قبض', 'سندات القبض', 'إيراد', 'ايراد'].includes(type)
@@ -219,7 +223,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
             : (productCostMap[String(line?.id || line?.productId || line?.title || line?.name || '').trim()] || 0);
         return sum + toNumber(line?.quantity ?? line?.qty ?? 1) * lineCost;
     }, 0);
-    const activeOrders = useMemo(() => orders.filter(order => !isCancelled(order.status) && isInRange(orderDate(order))), [orders, activeStartDate, activeEndDate]);
+    const activeOrders = useMemo(() => orders.filter(order => isCompletedOrder(order) && !isCancelled(order.status) && isInRange(orderDate(order))), [orders, activeStartDate, activeEndDate]);
     const filteredPurchases = useMemo(() => purchases.filter(item => isInRange(purchaseDate(item))), [purchases, activeStartDate, activeEndDate]);
     const filteredExpenses = useMemo(() => expenses.filter(item => isInRange(expenseDate(item))), [expenses, activeStartDate, activeEndDate]);
     const filteredBonds = useMemo(() => bonds.filter(item => isInRange(bondDate(item))), [bonds, activeStartDate, activeEndDate]);
@@ -328,7 +332,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         { title: t.profit, hint: t.profitHint, amount: number(statistics.profit), icon: <Wallet size={20}/>, tone: 'from-[#11b9cf] via-[#08b2c5] to-[#059ab4]', badge: `${t.profitBadge} %${statistics.sales ? ((statistics.profit / statistics.sales) * 100).toFixed(1) : '0'}`, key: 'profit' }
     ];
     const summaryRows = [
-        { title: t.totalGoodsSales, category: t.income, value: statistics.sales, note: isRTL ? 'مبيعات نقطة البيع والمتجر والطلبات الخارجية' : 'Point of sale, storefront, and external-order sales', color: 'text-emerald-600' },
+        { title: t.totalGoodsSales, category: t.income, value: statistics.sales, note: isRTL ? 'مبيعات الفواتير المكتملة من نقطة البيع والمتجر والطلبات الخارجية' : 'Completed invoices from POS, storefront, and external orders', color: 'text-emerald-600' },
         { title: t.approvedPurchases, category: t.inventoryPurchases, value: statistics.purchases, note: isRTL ? 'إضافات المخزون وفواتير الموردين' : 'Inventory additions and supplier invoices', color: 'text-amber-600' },
         { title: t.operatingExpenses, category: t.expense, value: statistics.expenses, note: isRTL ? 'كهرباء، إيجارات، خدمات وسندات صرف' : 'Utilities, rents, services, and payment bonds', color: 'text-rose-600' },
         { title: t.netProfit, category: t.result, value: statistics.profit, note: `${t.profitBadge}: ${statistics.sales ? `${((statistics.profit / statistics.sales) * 100).toFixed(1)}%` : '0%'}`, color: 'text-cyan-700' }
