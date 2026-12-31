@@ -86,8 +86,8 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         week: 'أسبوع', month: 'شهر 1', quarter: '3 شهور', half: '6 شهور', year: 'سنة', custom: 'فترة مخصصة',
         weekDetail: 'أسبوع (آخر 7 أيام)', monthDetail: 'شهر (آخر 30 يوم)', quarterDetail: '3 شهور', halfDetail: '6 شهور', yearDetail: 'سنة حالية', customDetail: 'فترة مخصصة',
         currentStock: 'الرصيد الحالي للمخزون', purchases: 'إجمالي المشتريات', expenses: 'إجمالي المصروفات', sales: 'إجمالي المبيعات', revenue: 'إجمالي الإيرادات', profit: 'صافي الربح',
-        stockHint: 'إجمالي قيمة بضاعة المستودع والمحل', purchasesHint: 'فواتير شراء الأصناف الموردة', expensesHint: 'جميع مصروفات النظام وسندات الصرف', salesHint: 'مبيعات نقطة البيع والمتجر والطلبات الخارجية', revenueHint: 'جميع سندات القبض والإيرادات المسجلة', profitHint: 'المبيعات والإيرادات ناقص التكاليف والمصروفات',
-        stockBadge: 'مخزون متاح', purchasesBadge: 'عدد الفواتير', expensesBadge: 'مصروفات تشغيل', salesBadge: 'عدد العمليات', revenueBadge: 'التدفق النقدي المحصل', profitBadge: 'هامش ربح',
+        stockHint: 'إجمالي قيمة بضاعة المستودع والمحل', purchasesHint: 'فواتير شراء الأصناف الموردة', expensesHint: 'جميع مصروفات النظام وسندات الصرف', salesHint: 'مبيعات نقطة البيع والمتجر والطلبات الخارجية', revenueHint: 'مبيعات الطلبات وسندات القبض المحصلة', profitHint: 'الإيرادات ناقص التكاليف والمصروفات',
+        stockBadge: 'مخزون متاح', purchasesBadge: 'عدد الفواتير', expensesBadge: 'مصروفات تشغيل', salesBadge: 'عدد العمليات', revenueBadge: 'المبيعات + سندات القبض', profitBadge: 'هامش ربح',
         chartTitle: 'الأرباح والمبيعات', chartPeriod: 'رسم بياني تفاعلي يوضح مقارنة المبيعات والمشتريات والمصروفات وصافي الربح',
         search: 'ابحث في العمليات المالية...', all: 'الكل', transactionCount: 'عملية معروضة', paymentMethod: 'طريقة الدفع', cash: 'نقدي / كاش', wallet: 'محفظة جيب', transfer: 'تحويل بنكي',
         salesType: 'المبيعات', purchaseType: 'المشتريات', expenseType: 'المصروفات', receiptType: 'سندات القبض', paymentType: 'سندات الصرف',
@@ -105,8 +105,8 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         period: 'Active period:', week: 'Week', month: '1 Month', quarter: '3 Months', half: '6 Months', year: 'Year', custom: 'Custom range',
         weekDetail: 'Week (last 7 days)', monthDetail: 'Month (last 30 days)', quarterDetail: '3 months', halfDetail: '6 months', yearDetail: 'Current year', customDetail: 'Custom range',
         currentStock: 'Current inventory balance', purchases: 'Total purchases', expenses: 'Total expenses', sales: 'Total sales', revenue: 'Total revenue', profit: 'Net profit',
-        stockHint: 'Current value of products in stock', purchasesHint: 'Stock purchase invoices in period', expensesHint: 'Operating expenses and vouchers', salesHint: 'Recorded sales invoices', revenueHint: 'Received payments and other revenue', profitHint: 'Sales and expenses',
-        stockBadge: 'Live inventory', purchasesBadge: 'Invoices', expensesBadge: 'Operating expenses', salesBadge: 'Transactions', revenueBadge: 'Cash receipts', profitBadge: 'Approx. margin',
+        stockHint: 'Current value of products in stock', purchasesHint: 'Stock purchase invoices in period', expensesHint: 'Operating expenses and vouchers', salesHint: 'Recorded sales invoices', revenueHint: 'Order sales plus collected receipt bonds', profitHint: 'Revenue less costs and expenses',
+        stockBadge: 'Live inventory', purchasesBadge: 'Invoices', expensesBadge: 'Operating expenses', salesBadge: 'Transactions', revenueBadge: 'Sales + receipt bonds', profitBadge: 'Approx. margin',
         chartTitle: 'Profit and sales', chartPeriod: 'Interactive comparison of sales, purchases, expenses, and net profit', search: 'Search financial transactions...', all: 'All', transactionCount: 'transactions shown', paymentMethod: 'Payment method', cash: 'Cash', wallet: 'Wallet / card', transfer: 'Bank transfer',
         salesType: 'Sales', purchaseType: 'Purchases', expenseType: 'Expenses', receiptType: 'Receipt bonds', paymentType: 'Payment bonds',
         date: 'Date', type: 'Transaction type', description: 'Description', entity: 'Party / customer / supplier', amount: 'Amount', status: 'Status', noTransactions: 'No financial operations match these filters',
@@ -232,10 +232,11 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const directExpenses = filteredExpenses.reduce((sum, item) => sum + toNumber(item.amount), 0);
         const paymentBondsTotal = paymentBonds.reduce((sum, item) => sum + toNumber(item.amount), 0);
         const expensesTotal = directExpenses + paymentBondsTotal;
-        const revenues = receiptBonds.reduce((sum, item) => sum + toNumber(item.amount), 0);
+        const receiptRevenue = receiptBonds.reduce((sum, item) => sum + toNumber(item.amount), 0);
+        const revenues = sales + receiptRevenue;
         const costOfSold = activeOrders.reduce((sum, order) => sum + orderCost(order), 0);
         const stockBalance = products.reduce((sum, product) => sum + toNumber(product.stock) * toNumber(product.price ?? product.costPrice), 0);
-        return { sales, purchases: purchasesTotal, expenses: expensesTotal, directExpenses, paymentBonds: paymentBondsTotal, revenues, costOfSold, stockBalance, profit: sales + revenues - expensesTotal - costOfSold };
+        return { sales, purchases: purchasesTotal, expenses: expensesTotal, directExpenses, paymentBonds: paymentBondsTotal, receiptRevenue, revenues, costOfSold, stockBalance, profit: revenues - expensesTotal - costOfSold };
     }, [activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, products, productCostMap]);
 
     const allTransactions = useMemo(() => {
@@ -311,9 +312,10 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const directExpenses = filteredExpenses.filter(item => within(expenseDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
         const paymentExpenses = paymentBonds.filter(item => within(bondDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
         const expensesTotal = directExpenses + paymentExpenses;
-        const revenue = receiptBonds.filter(item => within(bondDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
+        const receiptRevenue = receiptBonds.filter(item => within(bondDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
+        const revenue = sales + receiptRevenue;
         const cost = activeOrders.filter(order => within(orderDate(order))).reduce((sum, order) => sum + orderCost(order), 0);
-        return { label: bucket.label, sales, purchases: purchasesTotal, expenses: expensesTotal, profit: sales + revenue - expensesTotal - cost };
+        return { label: bucket.label, sales, purchases: purchasesTotal, expenses: expensesTotal, revenue, profit: revenue - expensesTotal - cost };
     }), [chartBuckets, activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, productCostMap]);
 
     const activePeriodDetail = ({ week: t.weekDetail, month: t.monthDetail, quarter: t.quarterDetail, half: t.halfDetail, year: t.yearDetail, custom: t.customDetail }[period] || t.weekDetail);
