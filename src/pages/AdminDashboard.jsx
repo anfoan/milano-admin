@@ -18,6 +18,7 @@ const LimitedOffersView = lazy(() => import('../components/admin/LimitedOffersVi
 const PaymentsView = lazy(() => import('../components/admin/PaymentsView'));
 const DeliveryView = lazy(() => import('../components/admin/DeliveryView'));
 const ExpensesView = lazy(() => import('../components/admin/ExpensesView'));
+const AccountsDepositsView = lazy(() => import('../components/admin/AccountsDepositsView'));
 const PurchasesView = lazy(() => import('../components/admin/PurchasesView'));
 const FinancialReportsView = lazy(() => import('../components/admin/FinancialReportsView'));
 const WalletView = lazy(() => import('../components/admin/WalletView'));
@@ -56,6 +57,7 @@ const AdminDashboard = () => {
         if (workerPerms.allowViewHistory || workerPerms.allowOnlyPrint || workerPerms.allowDiscount || workerPerms.allowChangePayment) workerAllowedTabs.push('pos');
         if (workerPerms.allowExpenses || workerPerms.allowBonds) workerAllowedTabs.push('expenses');
         if (workerPerms.allowManualOrder) workerAllowedTabs.push('manual-order');
+        workerAllowedTabs.push('accounts-deposits');
     }
     const initialTab = isWorker ? (workerAllowedTabs[0] || '') : 'overview';
     const [activeTab, setActiveTab] = useState(initialTab);
@@ -119,6 +121,7 @@ const AdminDashboard = () => {
         { id: 'delivery', label: lang === 'ar' ? 'إعدادات التوصيل' : 'Delivery Settings', icon: <Store size={16}/>, category: 'nav' },
         { id: 'payments', label: lang === 'ar' ? 'طرق الدفع' : 'Payment Methods', icon: <Settings size={16}/>, category: 'nav' },
         { id: 'expenses', label: lang === 'ar' ? 'المصروفات والسندات' : 'Expenses & Bonds', icon: <Settings size={16}/>, category: 'nav' },
+        { id: 'accounts-deposits', label: lang === 'ar' ? 'الحسابات والإيداعات' : 'Accounts & Deposits', icon: <Wallet size={16}/>, category: 'nav' },
         { id: 'design', label: lang === 'ar' ? 'تصميم المتجر' : 'Store Design', icon: <PanelRight size={16}/>, category: 'nav' },
         { id: 'coupons', label: lang === 'ar' ? 'الكوبونات' : 'Coupons', icon: <Settings size={16}/>, category: 'nav' },
         { id: 'limited-offers', label: lang === 'ar' ? 'العروض المحدودة' : 'Limited Offers', icon: <Settings size={16}/>, category: 'nav' },
@@ -430,6 +433,8 @@ const AdminDashboard = () => {
                 return <PaymentsView lang={lang} generalSettings={generalSettings} />;
             case 'expenses':
                 return <ExpensesView lang={lang} generalSettings={generalSettings} />;
+            case 'accounts-deposits':
+                return <AccountsDepositsView lang={lang} generalSettings={generalSettings} />;
             case 'settings':
                 return <SettingsView activeSection={settingsSection} setActiveSection={setSettingsSection} lang={lang} />; // Store Grid Layout Settings
             case 'account-settings':

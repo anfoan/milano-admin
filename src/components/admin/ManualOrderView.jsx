@@ -5,7 +5,8 @@ import {
     Printer, ArrowRight, AlertTriangle, Package,
     Truck, CreditCard, ArrowLeftRight, DollarSign, X
 } from 'lucide-react';
-import { db } from '../../lib/firebase';
+import { auth, db } from '../../lib/firebase';
+import { safeSessionGet } from '../../lib/safeStorage';
 import {
     collection, doc, getDoc,
     serverTimestamp, increment, runTransaction,
@@ -411,6 +412,7 @@ const ManualOrderView = ({ lang = 'ar', generalSettings }) => {
                 adminViewed: false,
                 currency: orderCurrency,
                 paymentMethod: formData.paymentMethod || 'manual', // Set at top level for InvoiceTemplate compatibility
+                workerId: safeSessionGet('isPOSWorkerAuthenticated') === 'true' ? (safeSessionGet('posWorkerId') || 'unassigned') : `manager:${auth.currentUser?.uid || 'admin'}`,
                 createdAt: serverTimestamp(),
                 date: new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB'),
                 formData: {

@@ -5,7 +5,7 @@ import {
     LayoutDashboard, Box, ShoppingCart, ShoppingBasket, ClipboardList, Plus, Percent,
     UserX, MessagesSquare, Settings, CreditCard,
     Palette, Truck, Briefcase, Users,
-    PhoneCall, LogOut, ChevronDown, Star, ShoppingBag, Tag, Receipt, BarChart3, Wallet, Store, UserRound
+    PhoneCall, LogOut, ChevronDown, Star, ShoppingBag, Tag, Receipt, BarChart3, Wallet, Store, UserRound, Landmark
 } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, toggleLang, unreadCount = 0, newOrdersCount = 0, restrictedTabs = null, businessName = '' }) => {
@@ -38,6 +38,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             manual_order: 'إنشاء طلب خارجي',
             orders_list: 'قائمة الطلبات',
             expenses: 'المصروفات والسندات',
+            accounts_deposits: 'الحسابات والإيداعات',
             financial_reports: 'التقارير المالية',
             customer_accounts: 'حسابات العملاء',
             wallet: 'المحفظة',
@@ -69,6 +70,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             manual_order: 'Create Manual Order',
             orders_list: 'All Orders',
             expenses: 'Expenses & Bonds',
+            accounts_deposits: 'Accounts & Deposits',
             financial_reports: 'Financial Reports',
             customer_accounts: 'Customer Accounts',
             wallet: 'Wallet',
@@ -130,6 +132,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
         { id: 'delivery', name: txt.delivery, icon: <Truck size={20} /> },
         { id: 'payments', name: txt.payments, icon: <CreditCard size={20} /> },
         { id: 'expenses', name: txt.expenses, icon: <Receipt size={20} /> },
+        { id: 'accounts-deposits', name: txt.accounts_deposits, icon: <Landmark size={20} /> },
         { id: 'financial-reports', name: txt.financial_reports, icon: <BarChart3 size={20} /> },
         { id: 'design', name: txt.design, icon: <Palette size={20} /> },
         {

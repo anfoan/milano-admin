@@ -650,6 +650,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                 adminViewed: false,
                 currency: posCurrencyCode,
                 paymentMethod: paymentMethod, // 'cash', 'card', 'transfer'
+                ...(!editingOrderId ? { workerId: safeSessionGet('isPOSWorkerAuthenticated') === 'true' ? (currentWorkerId || safeSessionGet('posWorkerId') || 'unassigned') : `manager:${auth.currentUser?.uid || 'admin'}` } : {}),
                 createdAt: serverTimestamp(),
                 date: new Date().toLocaleDateString(isRTL ? 'ar-EG' : 'en-GB'),
                 formData: {
