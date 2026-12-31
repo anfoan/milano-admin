@@ -17,7 +17,7 @@ export const orderLedgerDay = order => ledgerDay(order.createdAt || order.date |
 export const ledgerCurrency = record => String(record?.currency || 'YER').toUpperCase();
 export const completedSale = order => ['completed', 'complete', 'مكتمل'].includes(String(order?.status || '').trim().toLowerCase());
 export const paymentMethodKey = order => String(order?.paymentMethod || order?.formData?.paymentMethod || 'cash').trim().toLowerCase();
-export const isCashSale = order => ['cash', 'manual', 'cod', 'cash_on_delivery', 'الدفع عند الاستلام', 'نقدي', 'نقدي / كاش', 'كاش'].includes(paymentMethodKey(order));
+export const isCashSale = order => ['cash', 'manual', 'cod', 'cash_on_delivery', 'transfer', 'الدفع عند الاستلام', 'نقدي', 'نقدي / كاش', 'كاش', 'تحويل بنكي'].includes(paymentMethodKey(order));
 export const collectedSaleAmount = order => {
     // A customer-wallet debit is not new cash or a new bank receipt.
     const items = order?.cartItems || order?.items || [];
@@ -52,7 +52,7 @@ export const calculateCashLedger = ({ orders = [], deposits = [], approvals = []
 export const calculateAccountBalance = (account, { orders = [], deposits = [], movements = [] }) => {
     const openingDay = account.openingDate || '';
     const eligible = day => Boolean(day) && (!openingDay || day >= openingDay);
-    const receipts = orders.filter(order => completedSale(order) && !isCashSale(order) && ledgerCurrency(order) === account.currency && eligible(orderLedgerDay(order))
+    const receipts = orders.filter(order => completedSale(order) && paymentMethodKey(order) === 'card' && ledgerCurrency(order) === account.currency && eligible(orderLedgerDay(order))
         && (order.bankAccountId ? order.bankAccountId === account.id : (account.paymentMethods || []).includes(paymentMethodKey(order))));
     const electronicSales = roundMoney(receipts.reduce((sum, order) => sum + collectedSaleAmount(order), 0));
     const approvedDeposits = roundMoney(deposits.filter(item => item.status === 'approved' && item.accountId === account.id && item.currency === account.currency && eligible(item.date)).reduce((sum, item) => sum + ledgerNumber(item.amount), 0));

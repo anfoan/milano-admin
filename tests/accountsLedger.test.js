@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { calculateCashLedger, calculateAccountBalance, collectedSaleAmount, ledgerNumber, validExpenseApproval, validateDeposit } from '../src/lib/accountsLedger.js';
 
 const sale = { id: 'invoice-1', status: 'completed', paymentMethod: 'cash', total: 100000, currency: 'YER', workerId: 'worker-1', createdAt: '2026-12-15' };
-const account = { id: 'bank-1', name: 'Bank', currency: 'YER', openingBalance: 5000, openingDate: '2026-12-01', paymentMethods: ['transfer'] };
+const account = { id: 'bank-1', name: 'Bank', currency: 'YER', openingBalance: 5000, openingDate: '2026-12-01', paymentMethods: ['card'] };
 const expense = { id: 'expense-1', amount: 11500, currency: 'YER', date: '2026-12-15', paymentMethod: 'cash' };
 const approval = { id: expense.id, expenseId: expense.id, amount: expense.amount, currency: 'YER', date: expense.date, workerId: 'worker-1', status: 'approved' };
 const deposit = { id: 'deposit-1', accountId: account.id, amount: 85000, currency: 'YER', workerId: 'worker-1', date: '2026-12-31', settlementMonth: '2026-12', status: 'approved', createdByUid: 'worker-auth', attachmentUrl: 'data:image/jpeg;base64,dGVzdA==' };
@@ -66,12 +66,17 @@ test('editing or deleting an approved expense invalidates its previous approval'
         assert.equal(result.difference, sale.total - deposit.amount);
     }
 });
-test('bank balance includes linked electronic sales, approved deposits and movements once', () => {
-    const electronic = { ...sale, id: 'electronic', paymentMethod: 'transfer', total: 14000 };
+test('bank balance includes linked Jib Wallet sales, approved deposits and movements once', () => {
+    const electronic = { ...sale, id: 'electronic', paymentMethod: 'card', total: 14000 };
     const result = calculateAccountBalance(account, { orders: [sale, electronic, { ...electronic, status: 'new' }], deposits: [deposit], movements: [{ fromAccountId: account.id, toAccountId: '', amount: 1000, currency: 'YER', date: '2026-12-20', status: 'approved' }] });
     assert.equal(result.electronicSales, 14000);
     assert.equal(result.approvedDeposits, 85000);
     assert.equal(result.balance, 103000);
+});
+test('bank transfer sales belong to employee custody, not the bank account', () => {
+    const transfer = { ...sale, id: 'bank-transfer', paymentMethod: 'transfer', total: 14000 };
+    assert.equal(calculateCashLedger({ ...fixture, orders: [transfer], deposits: [], expenses: [], approvals: [] }).salesTotal, 14000);
+    assert.equal(calculateAccountBalance(account, { orders: [transfer] }).electronicSales, 0);
 });
 test('internal transfers debit and credit together and preserve combined assets', () => {
     const second = { ...account, id: 'bank-2', openingBalance: 2000, paymentMethods: [] };
@@ -98,7 +103,7 @@ test('walletApplied uses the edited invoice total instead of a stale amount due'
     const cash = calculateCashLedger({ ...fixture, orders: [edited], expenses: [], approvals: [], deposits: [] });
     assert.equal(cash.salesTotal, 110000);
     assert.equal(cash.required, 110000);
-    const bank = calculateAccountBalance(account, { orders: [{ ...edited, paymentMethod: 'transfer' }] });
+    const bank = calculateAccountBalance(account, { orders: [{ ...edited, paymentMethod: 'card' }] });
     assert.equal(bank.electronicSales, 110000);
     assert.equal(bank.balance, account.openingBalance + 110000);
 });
@@ -130,6 +135,7 @@ test('walletApplied zero takes precedence and wallet-only sales never create neg
 });
 test('card represents Jib Wallet and credits only its linked electronic account, not cash custody', () => {
     const jib = { ...account, id: 'jib-1', name: 'محفظة جيب', paymentMethods: ['card'] };
+    const unrelatedAccount = { ...account, paymentMethods: [] };
     const order = { ...sale, paymentMethod: 'card', walletApplied: 10000 };
     const cash = calculateCashLedger({ ...fixture, orders: [order] });
     assert.equal(cash.salesTotal, 0);
@@ -137,7 +143,7 @@ test('card represents Jib Wallet and credits only its linked electronic account,
     const result = calculateAccountBalance(jib, { orders: [order] });
     assert.equal(result.electronicSales, 90000);
     assert.equal(result.balance, jib.openingBalance + 90000);
-    assert.equal(calculateAccountBalance(account, { orders: [order] }).electronicSales, 0);
+    assert.equal(calculateAccountBalance(unrelatedAccount, { orders: [order] }).electronicSales, 0);
     assert.equal(calculateAccountBalance(jib, { orders: [{ ...order, status: 'new' }] }).electronicSales, 0);
 });
 test('Jib Wallet receipts are routed by currency without combining or converting them', () => {
@@ -162,7 +168,7 @@ test('an explicit invoice bank overrides payment-method routing but never curren
     assert.equal(calculateAccountBalance(bank, { orders: [unknownBank] }).electronicSales, 0);
 });
 test('opening dates exclude transactions already included in the opening balance', () => {
-    assert.equal(calculateAccountBalance(account, { orders: [{ ...sale, paymentMethod: 'transfer', createdAt: '2026-11-30' }], deposits: [{ ...deposit, date: '2026-11-30' }] }).balance, 5000);
+    assert.equal(calculateAccountBalance(account, { orders: [{ ...sale, paymentMethod: 'card', createdAt: '2026-11-30' }], deposits: [{ ...deposit, date: '2026-11-30' }] }).balance, 5000);
 });
 test('historical employee assignment does not mutate original invoice', () => {
     const legacy = { ...sale, workerId: undefined };
