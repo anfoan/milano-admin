@@ -444,7 +444,12 @@ const DashboardHome = ({ onViewOrder, setActiveTab, lang, generalSettings }) => 
         });
 
         // --- Real-time Today Visitor Stats (registered once) ---
-        const todayDate = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const todayDate = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, '0'),
+            String(now.getDate()).padStart(2, '0')
+        ].join('-');
         const unsubToday = onSnapshot(doc(db, "daily_stats", todayDate), (doc) => {
             const visitors = doc.exists() ? doc.data().visitors || 0 : 0;
             setDashboardStats(prev => ({ ...prev, todayVisitors: visitors }));
