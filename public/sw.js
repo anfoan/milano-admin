@@ -1,5 +1,5 @@
 // Milano Admin service worker: cache images for responsiveness, but always refresh application code.
-const CACHE_NAME = 'milano-admin-cache-v9-runtime-safe';
+const CACHE_NAME = 'milano-admin-cache-v10-runtime-safe';
 const BADGE_STATE_URL = '/__milano_notification_badge_count__';
 const getBadgeStateRequest = () => new Request(new URL(BADGE_STATE_URL, self.location.origin));
 
