@@ -249,7 +249,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const costOfSold = activeOrders.reduce((sum, order) => sum + orderCost(order), 0);
         const deliveryTotal = activeOrders.reduce((sum, order) => sum + toNumber(order.deliveryCost), 0);
         const stockBalance = products.reduce((sum, product) => sum + toNumber(product.stock) * toNumber(product.price ?? product.costPrice), 0);
-        const profitBeforeExpenses = activeOrders.reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0) + receiptRevenue;
+        const profitBeforeExpenses = activeOrders.reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0);
         return { sales, purchases: purchasesTotal, expenses: expensesTotal, directExpenses, paymentBonds: paymentBondsTotal, receiptRevenue, revenues, costOfSold, deliveryTotal, stockBalance, profitBeforeExpenses, profit: profitBeforeExpenses - directExpenses - paymentBondsTotal };
     }, [activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, products, productCostMap]);
 
@@ -328,7 +328,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const expensesTotal = directExpenses + paymentExpenses;
         const receiptRevenue = receiptBonds.filter(item => within(bondDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
         const revenue = sales + receiptRevenue;
-        const profitBeforeExpenses = activeOrders.filter(order => within(orderDate(order))).reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0) + receiptRevenue;
+        const profitBeforeExpenses = activeOrders.filter(order => within(orderDate(order))).reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0);
         return { label: bucket.label, sales, purchases: purchasesTotal, expenses: expensesTotal, revenue, profit: profitBeforeExpenses - directExpenses - paymentExpenses };
     }), [chartBuckets, activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, productCostMap]);
 
