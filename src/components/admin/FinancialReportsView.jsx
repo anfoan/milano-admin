@@ -69,7 +69,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
     const [expenses, setExpenses] = useState([]);
     const [bonds, setBonds] = useState([]);
     const [products, setProducts] = useState([]);
-    const [period, setPeriod] = useState('week');
+    const [period, setPeriod] = useState('year');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [search, setSearch] = useState('');
