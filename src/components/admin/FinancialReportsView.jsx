@@ -216,14 +216,21 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         [product.id, product.name, product.title].filter(Boolean).forEach(key => { map[String(key).trim()] = cost; });
         return map;
     }, {}), [products]);
-    const getOrderItems = (order) => Array.isArray(order?.cartItems) ? order.cartItems : (Array.isArray(order?.items) ? order.items : (Array.isArray(order?.products) ? order.products : []));
+    const getOrderItems = (order) => Array.isArray(order?.cartItems) ? order.cartItems : (Array.isArray(order?.items) ? order.items : []);
     const orderCost = (order) => getOrderItems(order).reduce((sum, line) => {
         const lineCost = line?.costPrice !== undefined && line?.costPrice !== null && line?.costPrice !== ''
             ? toNumber(line.costPrice)
-            : (productCostMap[String(line?.id || line?.productId || line?.title || line?.name || '').trim()] || 0);
+            : (productCostMap[String(line?.title || line?.name || '').trim()] || 0);
         return sum + toNumber(line?.quantity ?? line?.qty ?? 1) * lineCost;
     }, 0);
-    const orderProfitBeforeExpenses = (order) => orderTotal(order) - toNumber(order?.deliveryCost) - orderCost(order);
+    const orderProfitBeforeExpenses = (order) => {
+        const items = getOrderItems(order);
+        const itemsSubtotal = items.reduce((sum, item) => sum + toNumber(item?.price) * toNumber(item?.quantity ?? item?.qty ?? 1), 0);
+        const netProductsRevenue = order?.total !== undefined && order?.total !== null
+            ? toNumber(order.total) - toNumber(order.deliveryCost)
+            : toNumber(order?.subTotal ?? order?.subtotal ?? itemsSubtotal) - toNumber(order?.discount) - Math.round(toNumber(order?.subTotal ?? order?.subtotal ?? itemsSubtotal) * (toNumber(order?.discountPercentage) / 100));
+        return netProductsRevenue - orderCost(order);
+    };
     const activeOrders = useMemo(() => orders.filter(order => isCompletedOrder(order) && !isCancelled(order.status) && isInRange(orderDate(order))), [orders, activeStartDate, activeEndDate]);
     const filteredPurchases = useMemo(() => purchases.filter(item => isInRange(purchaseDate(item))), [purchases, activeStartDate, activeEndDate]);
     const filteredExpenses = useMemo(() => expenses.filter(item => isInRange(expenseDate(item))), [expenses, activeStartDate, activeEndDate]);
