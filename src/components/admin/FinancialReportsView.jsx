@@ -223,6 +223,7 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
             : (productCostMap[String(line?.id || line?.productId || line?.title || line?.name || '').trim()] || 0);
         return sum + toNumber(line?.quantity ?? line?.qty ?? 1) * lineCost;
     }, 0);
+    const orderProfitBeforeExpenses = (order) => orderTotal(order) - toNumber(order?.deliveryCost) - orderCost(order);
     const activeOrders = useMemo(() => orders.filter(order => isCompletedOrder(order) && !isCancelled(order.status) && isInRange(orderDate(order))), [orders, activeStartDate, activeEndDate]);
     const filteredPurchases = useMemo(() => purchases.filter(item => isInRange(purchaseDate(item))), [purchases, activeStartDate, activeEndDate]);
     const filteredExpenses = useMemo(() => expenses.filter(item => isInRange(expenseDate(item))), [expenses, activeStartDate, activeEndDate]);
@@ -239,8 +240,10 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const receiptRevenue = receiptBonds.reduce((sum, item) => sum + toNumber(item.amount), 0);
         const revenues = sales + receiptRevenue;
         const costOfSold = activeOrders.reduce((sum, order) => sum + orderCost(order), 0);
+        const deliveryTotal = activeOrders.reduce((sum, order) => sum + toNumber(order.deliveryCost), 0);
         const stockBalance = products.reduce((sum, product) => sum + toNumber(product.stock) * toNumber(product.price ?? product.costPrice), 0);
-        return { sales, purchases: purchasesTotal, expenses: expensesTotal, directExpenses, paymentBonds: paymentBondsTotal, receiptRevenue, revenues, costOfSold, stockBalance, profit: revenues - expensesTotal - costOfSold };
+        const profitBeforeExpenses = activeOrders.reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0) + receiptRevenue;
+        return { sales, purchases: purchasesTotal, expenses: expensesTotal, directExpenses, paymentBonds: paymentBondsTotal, receiptRevenue, revenues, costOfSold, deliveryTotal, stockBalance, profitBeforeExpenses, profit: profitBeforeExpenses - directExpenses - paymentBondsTotal };
     }, [activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, products, productCostMap]);
 
     const allTransactions = useMemo(() => {
@@ -318,8 +321,8 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const expensesTotal = directExpenses + paymentExpenses;
         const receiptRevenue = receiptBonds.filter(item => within(bondDate(item))).reduce((sum, item) => sum + toNumber(item.amount), 0);
         const revenue = sales + receiptRevenue;
-        const cost = activeOrders.filter(order => within(orderDate(order))).reduce((sum, order) => sum + orderCost(order), 0);
-        return { label: bucket.label, sales, purchases: purchasesTotal, expenses: expensesTotal, revenue, profit: revenue - expensesTotal - cost };
+        const profitBeforeExpenses = activeOrders.filter(order => within(orderDate(order))).reduce((sum, order) => sum + orderProfitBeforeExpenses(order), 0) + receiptRevenue;
+        return { label: bucket.label, sales, purchases: purchasesTotal, expenses: expensesTotal, revenue, profit: profitBeforeExpenses - directExpenses - paymentExpenses };
     }), [chartBuckets, activeOrders, filteredPurchases, filteredExpenses, receiptBonds, paymentBonds, productCostMap]);
 
     const activePeriodDetail = ({ week: t.weekDetail, month: t.monthDetail, quarter: t.quarterDetail, half: t.halfDetail, year: t.yearDetail, custom: t.customDetail }[period] || t.weekDetail);
