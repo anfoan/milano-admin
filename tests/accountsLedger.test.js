@@ -78,6 +78,16 @@ test('bank transfer sales belong to employee custody, not the bank account', () 
     assert.equal(calculateCashLedger({ ...fixture, orders: [transfer], deposits: [], expenses: [], approvals: [] }).salesTotal, 14000);
     assert.equal(calculateAccountBalance(account, { orders: [transfer] }).electronicSales, 0);
 });
+test('all Jib Wallet labels are excluded from employee custody, including legacy form fields', () => {
+    const jibOrders = [
+        { ...sale, id: 'jib-card', paymentMethod: 'card', total: 10000 },
+        { ...sale, id: 'jib-wallet', paymentMethod: 'wallet', total: 20000 },
+        { ...sale, id: 'jib-arabic', paymentMethod: 'محفظة جيب', total: 30000 },
+        { ...sale, id: 'jib-legacy', paymentMethod: 'cash', formData: { paymentMethod: 'wallet' }, total: 40000 },
+    ];
+    assert.equal(calculateCashLedger({ ...fixture, orders: jibOrders, deposits: [], expenses: [], approvals: [] }).salesTotal, 0);
+    assert.equal(calculateAccountBalance(account, { orders: jibOrders }).electronicSales, 100000);
+});
 test('internal transfers debit and credit together and preserve combined assets', () => {
     const second = { ...account, id: 'bank-2', openingBalance: 2000, paymentMethods: [] };
     const movements = [{ fromAccountId: account.id, toAccountId: second.id, amount: 1000, currency: 'YER', date: '2026-12-20', status: 'approved' }];
