@@ -215,8 +215,17 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
     const [printMode] = useState(false);
     
     // Report States
-    const [reportStartDate, setReportStartDate] = useState('');
-    const [reportEndDate, setReportEndDate] = useState('');
+    const getCurrentMonthRange = () => {
+        const now = new Date();
+        const formatDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        return {
+            startDate: formatDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+            endDate: formatDate(new Date(now.getFullYear(), now.getMonth() + 1, 0))
+        };
+    };
+    const initialMonthRange = getCurrentMonthRange();
+    const [reportStartDate, setReportStartDate] = useState(initialMonthRange.startDate);
+    const [reportEndDate, setReportEndDate] = useState(initialMonthRange.endDate);
     const [reportPeriod, setReportPeriod] = useState('custom');
     const [showReportModal, setShowReportModal] = useState(false);
     const [generatedReport, setGeneratedReport] = useState(null);
@@ -239,7 +248,12 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
 
     const handleReportPeriodChange = nextPeriod => {
         setReportPeriod(nextPeriod);
-        if (nextPeriod === 'custom') return;
+        if (nextPeriod === 'custom') {
+            const range = getCurrentMonthRange();
+            setReportStartDate(range.startDate);
+            setReportEndDate(range.endDate);
+            return;
+        }
         const now = new Date();
         let start = new Date(now);
         let end = new Date(now);
