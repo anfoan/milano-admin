@@ -38,7 +38,7 @@ export const validExpenseApproval = (approval, expenses) => {
         && ['cash', 'manual', 'نقدي', 'كاش'].includes(String(expense.paymentMethod || 'cash').toLowerCase()));
 };
 export const calculateCashLedger = ({ orders = [], deposits = [], approvals = [], expenses = [], assignments = [], currency = 'YER', month = '', workerId = 'all' }) => {
-    const matchWorker = id => workerId === 'all' || String(id || 'unassigned') === workerId;
+    const matchWorker = id => workerId === 'all' ? String(id || 'unassigned') !== 'unassigned' : String(id || 'unassigned') === workerId;
     const matchMonth = day => Boolean(day) && (!month || day.startsWith(`${month}-`));
     const sales = orders.filter(order => completedSale(order) && isCashSale(order) && ledgerCurrency(order) === currency && matchWorker(saleWorkerId(order, assignments)) && matchMonth(orderLedgerDay(order)));
     const approvedExpenses = approvals.filter(item => validExpenseApproval(item, expenses) && item.currency === currency && matchWorker(item.workerId) && matchMonth(item.date));
