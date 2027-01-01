@@ -478,6 +478,8 @@ printWindow.onload = () => printWindow.print();
             return acc + calculateOrderNetProfit(order);
         }, 0);
         const totalSales = ordersToExport.reduce((acc, order) => acc + (order.total !== undefined ? Number(order.total || 0) : ((Number(order.subTotal) || 0) - (Number(order.discount) || 0) + (Number(order.deliveryCost) || 0))), 0);
+        const reportCurrency = getLocalizedCurrency(generalSettings?.currency || 'YER', lang);
+        const reportMoney = (value) => `<span class="summary-number">${Number(value || 0).toLocaleString('en-US')}</span><span class="summary-currency">${reportCurrency}</span>`;
         const reportLogo = generalSettings?.profileImage || generalSettings?.storeLogo || generalSettings?.invoiceLogo || '/logo-rounded.png';
         const reportLogoUrl = /^https?:\/\//i.test(reportLogo) ? reportLogo : `${window.location.origin}${reportLogo.startsWith('/') ? '' : '/'}${reportLogo}`;
 
@@ -546,10 +548,14 @@ printWindow.onload = () => printWindow.print();
                     .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px; page-break-inside:avoid; }
                     .summary-card { padding:14px 16px; border:1px solid #dbe7f3; border-radius:14px; background:#fff; box-shadow:0 6px 15px rgba(15,23,42,.06); }
                     .summary-label { color:#64748b; font-size:10px; font-weight:900; }
-                    .summary-value { margin-top:5px; color:#0f172a; font-size:20px; font-weight:900; }
+                    .summary-value { margin-top:7px; display:flex; align-items:baseline; justify-content:center; gap:7px; direction:${isRTL ? 'rtl' : 'ltr'}; color:#0f172a; font-size:20px; font-weight:900; line-height:1.2; }
+                    .summary-number { white-space:nowrap; }
+                    .summary-currency { white-space:nowrap; font-size:11px; font-weight:800; color:#64748b; }
                     .summary-card.sales .summary-value { color:#16a34a; }
+                    .summary-card.sales .summary-currency { color:#15803d; }
                     .summary-card.profit { background:linear-gradient(135deg,#eff6ff,#f8fbff); border-color:#bfdbfe; }
                     .summary-card.profit .summary-value { color:#2563eb; }
+                    .summary-card.profit .summary-currency { color:#1d4ed8; }
                     @media print {
                         @page { size: A4 landscape; margin: 10mm; } 
                         html, body, .print-wrapper {
@@ -602,12 +608,12 @@ printWindow.onload = () => printWindow.print();
                             <div class="summary-value">${ordersToExport.length}</div>
                         </div>
                         <div class="summary-card sales">
-                            <div class="summary-label">${lang === 'ar' ? 'إجمالي المبيعات' : 'Total Sales'}</div>
-                            <div class="summary-value">${formatPrice(totalSales, generalSettings?.currency || 'YER')}</div>
+                            <div class="summary-label">${lang === 'ar' ? 'الإجمالي النهائي' : 'Final Total'}</div>
+                            <div class="summary-value">${reportMoney(totalSales)}</div>
                         </div>
                         <div class="summary-card profit">
                             <div class="summary-label">${lang === 'ar' ? 'صافي الربح' : 'Net Profit'}</div>
-                            <div class="summary-value">${formatPrice(totalNetProfit, generalSettings?.currency || 'YER')}</div>
+                            <div class="summary-value">${reportMoney(totalNetProfit)}</div>
                         </div>
                     </div>
                 </div>
