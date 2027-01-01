@@ -150,7 +150,7 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
     const reconciliation = useMemo(() => calculateCashLedger({ ...cashArguments, month }), [cashArguments, month]);
     const accountBalances = useMemo(() => isWorker ? [] : data.accounts.map(account => ({ ...account, ...calculateAccountBalance(account, data) })), [data, isWorker]);
     const shownDeposits = data.deposits.filter(item => item.currency === currency && item.settlementMonth === month && (employee === 'all' || item.workerId === employee)).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0) || String(b.date).localeCompare(String(a.date)));
-    const monthExpenses = data.expenses.filter(item => ledgerCurrency(item) === currency && ledgerDay(item.date || item.createdAt).startsWith(`${month}-`) && ['cash', 'manual', 'نقدي', 'كاش'].includes(String(item.paymentMethod || 'cash').toLowerCase()));
+    const monthExpenses = data.expenses.filter(item => ledgerCurrency(item) === currency && ledgerDay(item.date || item.createdAt).startsWith(`${month}-`) && ['cash', 'manual', 'نقدي', 'كاش'].includes(String(item.paymentMethod || 'cash').toLowerCase())).sort((a, b) => String(ledgerDay(b.date || b.createdAt)).localeCompare(String(ledgerDay(a.date || a.createdAt))) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
     useEffect(() => {
         let active = true;
