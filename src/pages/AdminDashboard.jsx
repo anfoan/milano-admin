@@ -39,7 +39,7 @@ const ManualOrderView = lazy(() => import('../components/admin/ManualOrderView')
 const FooterSettingsView = lazy(() => import('../components/admin/FooterSettingsView'));
 const POSView = lazy(() => import('../components/admin/POSView'));
 const MerchantStoresView = lazy(() => import('../components/admin/MerchantStoresView'));
-import { Menu, Search, Bell, User, PanelRight, ArrowRightFromLine, Store, Settings, LogOut, ShoppingBag, MessageSquare, Wallet, X } from 'lucide-react';
+import { Menu, Search, Bell, User, PanelRight, ArrowRightFromLine, Store, Settings, LogOut, ShoppingBag, MessageSquare, Wallet, Truck, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const AdminDashboard = () => {
@@ -111,6 +111,7 @@ const AdminDashboard = () => {
     const allNavShortcuts = [
         { id: 'overview', label: lang === 'ar' ? 'نظرة عامة' : 'Overview', icon: <PanelRight size={16}/>, category: 'nav' },
         { id: 'purchases', label: lang === 'ar' ? 'المشتريات' : 'Purchases', icon: <ShoppingBag size={16}/>, category: 'nav' },
+        { id: 'shipping-customs', label: lang === 'ar' ? 'الشحن والجمارك' : 'Shipping & Customs', icon: <Truck size={16}/>, category: 'nav' },
         { id: 'financial-reports', label: lang === 'ar' ? 'التقارير المالية' : 'Financial Reports', icon: <PanelRight size={16}/>, category: 'nav' },
         { id: 'product-list', label: lang === 'ar' ? 'قائمة المنتجات' : 'Products List', icon: <ShoppingBag size={16}/>, category: 'nav' },
         { id: 'inventory', label: lang === 'ar' ? 'إدارة المخزون' : 'Inventory Management', icon: <Store size={16}/>, category: 'nav' },
@@ -414,6 +415,8 @@ const AdminDashboard = () => {
                 return <ProductForm editingProduct={editingProduct} setEditingProduct={setEditingProduct} setActiveTab={handleTabChange} onReturnToProducts={handleReturnToProductList} lang={lang} />;
             case 'purchases':
                 return <PurchasesView lang={lang} generalSettings={generalSettings} />;
+            case 'shipping-customs':
+                return <PurchasesView lang={lang} generalSettings={generalSettings} initialView="shipping" />;
             case 'financial-reports':
                 return <FinancialReportsView lang={lang} generalSettings={generalSettings} onNavigate={handleTabChange} onViewOrder={handleViewOrder} />;
             case 'wallet':

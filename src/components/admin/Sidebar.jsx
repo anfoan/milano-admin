@@ -17,6 +17,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             panel: 'لوحة التحكم',
             overview: 'لوحة التحكم',
             purchases: 'المشتريات',
+            shipping_customs: 'الشحن والجمارك',
             products: 'المنتجات',
             add_product: 'إضافة منتج جديد',
             product_list: 'قائمة المنتجات',
@@ -49,6 +50,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             panel: 'Admin Panel',
             overview: 'Dashboard',
             purchases: 'Purchases',
+            shipping_customs: 'Shipping & Customs',
             products: 'Products',
             add_product: 'Add Product',
             product_list: 'Product List',
@@ -96,6 +98,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
     const allMenuItems = [
         { id: 'overview', name: txt.overview, icon: <LayoutDashboard size={20} /> },
         { id: 'purchases', name: txt.purchases, icon: <ShoppingBasket size={20} /> },
+        { id: 'shipping-customs', name: txt.shipping_customs, icon: <Truck size={20} /> },
         {
             id: 'products',
             name: txt.products,

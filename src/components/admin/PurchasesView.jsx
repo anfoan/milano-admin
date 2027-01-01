@@ -34,7 +34,7 @@ const alignPurchaseProductHeader = (table) => {
     label.style.left = `${left - labelRect.left}px`;
 };
 
-const PurchasesView = ({ lang = 'ar', generalSettings }) => {
+const PurchasesView = ({ lang = 'ar', generalSettings, initialView = 'purchases' }) => {
     const isRTL = lang === 'ar';
     const { activeCurrency, formatPrice } = useCurrency();
     const currency = activeCurrency || generalSettings?.currency || 'YER';
@@ -45,7 +45,7 @@ const PurchasesView = ({ lang = 'ar', generalSettings }) => {
     const [period, setPeriod] = useState('all');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
-    const [activeView, setActiveView] = useState('purchases');
+    const [activeView, setActiveView] = useState(initialView);
     const [shippingExpenses, setShippingExpenses] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [shippingModalOpen, setShippingModalOpen] = useState(false);
