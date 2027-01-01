@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { collection, doc, getDoc, onSnapshot, query, runTransaction, serverTimestamp, setDoc, where } from 'firebase/firestore';
-import { Landmark, Wallet, ArrowDownToLine, Scale, Plus, X, CheckCircle2, Clock3, AlertTriangle, ArrowLeftRight, Image, Loader2, Pencil, Trash2, Truck, CalendarDays } from 'lucide-react';
+import { Landmark, Wallet, ArrowDownToLine, Scale, Plus, X, CheckCircle2, Clock3, AlertTriangle, ArrowLeftRight, Image, Loader2, Pencil, Trash2, Truck } from 'lucide-react';
 import { auth, db } from '../../lib/firebase';
 import { safeSessionGet } from '../../lib/safeStorage';
 import { isAdminEmail } from '../../lib/adminEmails';
@@ -12,6 +12,11 @@ const panelStyle = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shad
 const buttonStyle = 'inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50';
 const today = () => ledgerDay(new Date());
 const monthNow = () => today().slice(0, 7);
+const validSettlementDate = value => {
+    if (!/^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/.test(value)) return false;
+    const date = value.replaceAll('/', '-');
+    return date <= today() && ledgerDay(new Date(`${date}T00:00:00`)) === date;
+};
 
 // Receipt pixels stay in the private Firestore deposit, never in a public image host.
 const receiptData = async file => {
@@ -59,6 +64,7 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
     const [section, setSection] = useState('accounts');
     const [currency, setCurrency] = useState(generalSettings.currency || 'YER');
     const [settlementDate, setSettlementDate] = useState(today);
+    const [settlementDateInput, setSettlementDateInput] = useState(() => settlementDate.replaceAll('-', '/'));
     const month = settlementDate.slice(0, 7);
     const [employee, setEmployee] = useState(isWorker ? workerId : 'all');
     const [data, setData] = useState({ accounts: [], orders: [], deposits: [], handovers: [], movements: [], approvals: [], expenses: [], shippingExpenses: [], assignments: [], workers: [], methods: [], cashBoxes: [] });
@@ -386,7 +392,12 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
             ['deposits', ArrowDownToLine, 'توريد وإيداع المبيعات الشهرية', 'Cash Handover & Deposits', 'teal'],
             ['reconciliation', Scale, 'تسوية العهدة الشهرية', 'Monthly Reconciliation', 'amber']
         ].map(([id, Icon, ar, en, color], index) => <button key={id} onClick={() => setSection(id)} className={`flex items-center gap-3 rounded-2xl border p-4 text-start transition-colors ${section === id ? color === 'blue' ? 'border-blue-600 bg-blue-600 text-white' : color === 'teal' ? 'border-teal-600 bg-teal-600 text-white' : 'border-amber-500 bg-amber-500 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 dark:border-white/10 dark:bg-slate-900 dark:text-white'}`}>{React.createElement(Icon, { size: 25 })}<span><span className="block text-xs opacity-75">{text('الشاشة', 'Screen')} {index + 1}</span><span className="text-sm font-black">{text(ar, en)}</span></span></button>)}</div>
-        <div className={`${panelStyle} grid gap-3 sm:grid-cols-3`}><Field label={text('العملة — لا يتم خلط أرصدة العملات', 'Currency — balances are never mixed')}><select className={inputStyle} value={currency} onChange={event => setCurrency(event.target.value)}>{SUPPORTED_ACCOUNT_CURRENCIES.map(code => <option key={code} value={code}>{currencyLabel(code)}</option>)}</select></Field><Field label={text('شهر تسوية المبيعات', 'Sales settlement month')}><span className={`${inputStyle} relative block focus-within:border-blue-500`}><span aria-hidden="true" dir="ltr" className="flex items-center justify-between gap-3"><CalendarDays size={16} className="shrink-0" /><span dir="ltr" className="font-sans tabular-nums">{settlementDate.split('-').reverse().join('/')}</span></span><input type="date" lang="en-GB" dir="ltr" aria-label={text('شهر تسوية المبيعات', 'Sales settlement month')} max={today()} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" value={settlementDate} onClick={event => { try { event.currentTarget.showPicker?.(); } catch { /* Native date interaction remains available. */ } }} onChange={event => { if (event.target.value && event.target.validity.valid) setSettlementDate(event.target.value); }} /></span></Field><Field label={text('الموظف / العهدة', 'Employee / custody')}><EmployeeSelect value={employee} onChange={setEmployee} includeAll={!isWorker} /></Field></div>
+        <div className={`${panelStyle} grid gap-3 sm:grid-cols-3`}><Field label={text('العملة — لا يتم خلط أرصدة العملات', 'Currency — balances are never mixed')}><select className={inputStyle} value={currency} onChange={event => setCurrency(event.target.value)}>{SUPPORTED_ACCOUNT_CURRENCIES.map(code => <option key={code} value={code}>{currencyLabel(code)}</option>)}</select></Field><Field label={text('شهر تسوية المبيعات', 'Sales settlement month')}><input type="text" inputMode="numeric" dir="ltr" aria-label={text('شهر تسوية المبيعات', 'Sales settlement month')} placeholder="YYYY/MM/DD" maxLength={10} pattern="[0-9]{4}/[0-9]{2}/[0-9]{2}" autoComplete="off" className={`${inputStyle} text-right font-sans tabular-nums`} value={settlementDateInput} onChange={event => {
+            const digits = event.target.value.replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit)).replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)).replace(/[^0-9]/g, '').slice(0, 8);
+            const value = [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean).join('/');
+            setSettlementDateInput(value);
+            if (validSettlementDate(value)) setSettlementDate(value.replaceAll('/', '-'));
+        }} onBlur={() => setSettlementDateInput(settlementDate.replaceAll('-', '/'))} /></Field><Field label={text('الموظف / العهدة', 'Employee / custody')}><EmployeeSelect value={employee} onChange={setEmployee} includeAll={!isWorker} /></Field></div>
         {(error || loadError) && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700 dark:bg-red-950/50">{error || loadError}</div>}
         {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-700 dark:bg-emerald-950/50">{notice}</div>}
         {loading && !loadError ? <div className={`${panelStyle} flex items-center justify-center gap-3 py-14`}><Loader2 className="animate-spin" />{text('انتظار بيانات مؤكدة من الخادم… تحقق من الإنترنت إذا استمر الانتظار.', 'Waiting for confirmed server data… check your connection if this persists.')}</div> : blocked ? <div className={panelStyle}>{text('الأرصدة غير متاحة حتى اكتمال تحميل البيانات.', 'Balances are unavailable until all data loads.')}</div> : <>
