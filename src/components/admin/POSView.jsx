@@ -1051,6 +1051,12 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                   .bottom-card-sales { border: 2px solid #10b981; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
                   .bottom-card-profit { border: 2px solid #2563eb; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
                   .bottom-card-count { border: 2px solid #8b5cf6; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
+                  .bottom-card-sales, .bottom-card-profit { min-width: 0; padding: 5px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                  .bottom-total-amount { display: flex; direction: rtl; align-items: baseline; justify-content: center; gap: 5px; width: 100%; margin-top: 3px; font-size: 13px; line-height: 1.5; font-weight: 900; white-space: nowrap; }
+                  .bottom-total-amount bdi { font-family: Arial, sans-serif; }
+                  .bottom-total-amount .total-currency { font-family: 'Cairo', sans-serif; font-size: 11px; }
+                  .bottom-card-sales .bottom-total-amount { color: #10b981; }
+                  .bottom-card-profit .bottom-total-amount { color: #2563eb; }
                   
                   @media print {
                       .print-btn { display: none !important; }
@@ -1132,11 +1138,11 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                   <div class="bottom-totals">
                       <div class="bottom-card-sales">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'الإجمالي النهائي' : 'Final Total'}</span>
-                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #10b981; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.totalSales.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
+                          <div class="bottom-total-amount"><bdi dir="ltr">${reportData.totalSales.toLocaleString()}</bdi><span dir="rtl" class="total-currency">${currency}</span></div>
                       </div>
                       <div class="bottom-card-profit">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'صافي الأرباح' : 'Net Profit'}</span>
-                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #2563eb; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.netProfit.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
+                          <div class="bottom-total-amount"><bdi dir="ltr">${reportData.netProfit.toLocaleString()}</bdi><span dir="rtl" class="total-currency">${currency}</span></div>
                       </div>
                       <div class="bottom-card-count">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'عدد الفواتير' : 'Transactions'}</span>
