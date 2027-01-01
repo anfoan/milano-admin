@@ -2061,7 +2061,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                     <tr>
                                         <th className="p-3 w-8 text-center">#</th>
                                         <th className="p-3 text-center translate-x-2">{isRTL ? "رقم الفاتورة" : "Invoice ID"}</th>
-                                        <th className="p-3 text-start whitespace-nowrap">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
+                                        <th className="p-3 text-start whitespace-nowrap translate-x-2">{isRTL ? "اسم المنتج + المقاس" : "Product + Size"}</th>
                                         <th className="p-3 text-center -translate-x-14">{isRTL ? "الكمية" : "Qty"}</th>
                                         <th className="p-3 text-start -translate-x-9">{isRTL ? "اسم العميل" : "Customer"}</th>
                                         <th className="p-3 text-center">{isRTL ? "طريقة الدفع" : "Payment"}</th>
@@ -2076,7 +2076,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                             <tr key={receipt.id} className="border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors">
                                                 <td className="p-3 text-center text-gray-400 w-8">{idx + 1}</td>
                                                 <td className="p-3 text-center font-sans font-black translate-x-2">{displayOrderId(receipt.orderId)}</td>
-                                                <td className="p-3 align-top whitespace-nowrap translate-x-6">
+                                                <td className="p-3 align-top whitespace-nowrap translate-x-8">
                                                     <div className="space-y-0.5 whitespace-nowrap">{(receipt.cartItems || []).map((item, itemIdx) => <div key={itemIdx} className="whitespace-nowrap">{item.title}{(item.selectedSize || item.size) ? ` / ${item.selectedSize || item.size}` : ''}</div>)}</div>
                                                 </td>
                                                 <td className="p-3 text-center font-sans font-black text-red-500 dark:text-red-400 -translate-x-14">{(receipt.cartItems || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
