@@ -479,7 +479,7 @@ printWindow.onload = () => printWindow.print();
         }, 0);
         const totalSales = ordersToExport.reduce((acc, order) => acc + (order.total !== undefined ? Number(order.total || 0) : ((Number(order.subTotal) || 0) - (Number(order.discount) || 0) + (Number(order.deliveryCost) || 0))), 0);
         const reportCurrency = getLocalizedCurrency(generalSettings?.currency || 'YER', lang);
-        const reportMoney = (value) => `<span class="summary-number">${Number(value || 0).toLocaleString('en-US')}</span><span class="summary-currency">${reportCurrency}</span>`;
+        const reportMoney = (value) => `<span class="summary-currency">${reportCurrency}</span><span class="summary-number">${Number(value || 0).toLocaleString('en-US')}</span>`;
         const reportLogo = generalSettings?.profileImage || generalSettings?.storeLogo || generalSettings?.invoiceLogo || '/logo-rounded.png';
         const reportLogoUrl = /^https?:\/\//i.test(reportLogo) ? reportLogo : `${window.location.origin}${reportLogo.startsWith('/') ? '' : '/'}${reportLogo}`;
 
@@ -546,9 +546,9 @@ printWindow.onload = () => printWindow.print();
                     td { color:#334155 !important; font-size:10px; background:transparent !important; padding:9px 9px; text-align:center !important; vertical-align:middle; border-bottom:1px solid #e5edf5; border-left:1px solid #edf2f7; }
                     td:last-child { border-left:0; }
                     .summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:18px; page-break-inside:avoid; }
-                    .summary-card { padding:14px 16px; border:1px solid #dbe7f3; border-radius:14px; background:#fff; box-shadow:0 6px 15px rgba(15,23,42,.06); }
-                    .summary-label { color:#64748b; font-size:10px; font-weight:900; }
-                    .summary-value { margin-top:7px; display:flex; align-items:baseline; justify-content:center; gap:7px; direction:${isRTL ? 'rtl' : 'ltr'}; color:#0f172a; font-size:20px; font-weight:900; line-height:1.2; }
+                    .summary-card { padding:14px 16px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; text-align:center; border:1px solid #dbe7f3; border-radius:14px; background:#fff; box-shadow:0 6px 15px rgba(15,23,42,.06); }
+                    .summary-label { display:block; width:100%; color:#64748b; font-size:10px; font-weight:900; line-height:1.4; }
+                    .summary-value { display:flex; width:100%; min-height:28px; margin-top:9px; align-items:baseline; justify-content:center; gap:7px; direction:ltr; color:#0f172a; font-size:20px; font-weight:900; line-height:1.2; }
                     .summary-number { white-space:nowrap; }
                     .summary-currency { white-space:nowrap; font-size:11px; font-weight:800; color:#64748b; }
                     .summary-card.sales .summary-value { color:#16a34a; }
