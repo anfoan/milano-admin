@@ -354,7 +354,7 @@ service cloud.firestore {
         request.resource.data.amount is number && request.resource.data.amount > 0 &&
         exists(/databases/$(database)/documents/expenses/$(expenseId)) &&
         request.resource.data.amount == get(/databases/$(database)/documents/expenses/$(expenseId)).data.amount;
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
     // Shipping and customs payments are a private, manager-only ledger. They are
     // funded by approved deposits in the UI but do not mutate deposits or reports.
