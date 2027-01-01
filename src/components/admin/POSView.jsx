@@ -1048,8 +1048,8 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                   .cancelled-val { color: #ef4444; font-weight: bold; }
                   
                   .bottom-totals { margin-top: 2px; border-top: 2px solid #e5e7eb; padding-top: 2px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; page-break-inside: avoid; break-inside: avoid; }
-                  .bottom-card-sales { border: 2px solid #2563eb; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
-                  .bottom-card-profit { border: 2px solid #10b981; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
+                  .bottom-card-sales { border: 2px solid #10b981; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
+                  .bottom-card-profit { border: 2px solid #2563eb; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
                   .bottom-card-count { border: 2px solid #8b5cf6; border-radius: 10px; padding: 1px 5px; text-align: center; background: #f1f3f5; min-height: 0; }
                   
                   @media print {
@@ -1132,11 +1132,11 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                   <div class="bottom-totals">
                       <div class="bottom-card-sales">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'الإجمالي النهائي' : 'Final Total'}</span>
-                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #2563eb; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.totalSales.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
+                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #10b981; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.totalSales.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
                       </div>
                       <div class="bottom-card-profit">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'صافي الأرباح' : 'Net Profit'}</span>
-                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #10b981; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.netProfit.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
+                          <span dir="ltr" style="display: block; width: max-content; max-width: none; white-space: nowrap !important; font-size: 9px; font-weight: 900; color: #2563eb; margin: 1px 0 0 auto; transform: translateX(9px); font-family: monospace;">${reportData.netProfit.toLocaleString()}\u00a0${String(currency).replace(/\s+/g, '\u00a0')}</span>
                       </div>
                       <div class="bottom-card-count">
                           <span style="display: block; font-size: 9px; font-weight: 700; color: #4b5563;">${isRTL ? 'عدد الفواتير' : 'Transactions'}</span>
@@ -2268,7 +2268,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                     </div>
                                     <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
                                         <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "صافي الأرباح" : "Net Profit"}</span>
-                                        <span dir="rtl" className="stat-val mt-1 inline-flex items-baseline whitespace-nowrap text-[15px] font-black text-green-500" style={{ direction: 'rtl', whiteSpace: 'nowrap' }}><span dir="ltr">{generatedReport.netProfit.toLocaleString()}</span><span dir="rtl">&nbsp;{currency}</span></span>
+                                        <span dir="rtl" className="stat-val mt-1 inline-flex items-baseline whitespace-nowrap text-[15px] font-black text-blue-600 dark:text-blue-400" style={{ direction: 'rtl', whiteSpace: 'nowrap' }}><span dir="ltr">{generatedReport.netProfit.toLocaleString()}</span><span dir="rtl">&nbsp;{currency}</span></span>
                                     </div>
                                     <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
                                         <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "عدد الفواتير" : "Transaction Count"}</span>
