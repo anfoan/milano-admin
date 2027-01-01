@@ -28,7 +28,7 @@ const Sidebar = ({ activeTab, setActiveTab, onLogout, isOpen, setIsOpen, lang, t
             limited_offers: 'عرض لفترة محدودة',
             reviews: 'آراء العملاء',
             inbox: 'الدردشة',
-            delivery: 'إعدادات التوصيل',
+            delivery: 'التوصيل المحلي',
             payments: 'طرق الدفع',
             store_settings: 'إعدادات المتجر',
             settings: 'الاعدادات',

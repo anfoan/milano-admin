@@ -119,7 +119,7 @@ const AdminDashboard = () => {
         { id: 'wallet', label: lang === 'ar' ? 'المحفظة' : 'Wallet', icon: <Wallet size={16}/>, category: 'nav' },
         { id: 'inbox', label: lang === 'ar' ? 'الرسائل' : 'Messages/Inbox', icon: <MessageSquare size={16}/>, category: 'nav' },
         { id: 'settings', label: lang === 'ar' ? 'إعدادات المتجر' : 'Store Settings', icon: <Settings size={16}/>, category: 'nav' },
-        { id: 'delivery', label: lang === 'ar' ? 'إعدادات التوصيل' : 'Delivery Settings', icon: <Store size={16}/>, category: 'nav' },
+        { id: 'delivery', label: lang === 'ar' ? 'التوصيل المحلي' : 'Delivery Settings', icon: <Store size={16}/>, category: 'nav' },
         { id: 'payments', label: lang === 'ar' ? 'طرق الدفع' : 'Payment Methods', icon: <Settings size={16}/>, category: 'nav' },
         { id: 'expenses', label: lang === 'ar' ? 'المصروفات والسندات' : 'Expenses & Bonds', icon: <Settings size={16}/>, category: 'nav' },
         { id: 'accounts-deposits', label: lang === 'ar' ? 'الحسابات والإيداعات' : 'Accounts & Deposits', icon: <Wallet size={16}/>, category: 'nav' },
