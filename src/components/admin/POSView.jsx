@@ -2261,7 +2261,7 @@ const POSView = ({ lang = 'ar', generalSettings, standalone = false }) => {
                                 <div className="stats-grid grid grid-cols-3 gap-4">
                                     <div className="stat-card p-4 border border-gray-100 dark:border-white/5 rounded-xl bg-gray-50 dark:bg-white/5 text-center">
                                         <span className="text-[10px] text-gray-400 font-bold block">{isRTL ? "إجمالي المبيعات" : "Total Sales"}</span>
-                                        <div className="mt-1 space-y-1 text-xs font-black text-blue-600 dark:text-blue-400">
+                                        <div className="mt-1 space-y-1 text-xs font-black text-green-600 dark:text-green-400">
                                             <div dir="rtl"><span dir="ltr">{generatedReport.salesByCurrency.YER.toLocaleString()}</span>&nbsp;{isRTL ? 'ريال يمني' : 'YER'}</div>
                                             <div dir="rtl"><span dir="ltr">{generatedReport.salesByCurrency.SAR.toLocaleString()}</span>&nbsp;{isRTL ? 'ريال سعودي' : 'SAR'}</div>
                                         </div>
