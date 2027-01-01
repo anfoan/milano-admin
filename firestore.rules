@@ -361,15 +361,20 @@ service cloud.firestore {
     match /shipping_customs_expenses/{expenseId} {
       allow read: if isAdmin();
       allow create: if isAdmin() &&
-        request.resource.data.keys().hasOnly(['amount', 'shippingCost', 'customsCost', 'originCountry', 'destinationCountry', 'trackingNumber', 'currency', 'date', 'company', 'notes', 'funding', 'createdByUid', 'createdAt']) &&
+        (
+          (
+            request.resource.data.keys().hasOnly(['amount', 'shippingCost', 'customsCost', 'originCountry', 'destinationCountry', 'trackingNumber', 'currency', 'date', 'company', 'notes', 'funding', 'createdByUid', 'createdAt']) &&
+            request.resource.data.shippingCost is number && request.resource.data.shippingCost >= 0 &&
+            request.resource.data.customsCost is number && request.resource.data.customsCost >= 0 &&
+            request.resource.data.amount == request.resource.data.shippingCost + request.resource.data.customsCost &&
+            request.resource.data.originCountry is string && request.resource.data.originCountry.size() > 0 && request.resource.data.originCountry.size() <= 100 &&
+            request.resource.data.destinationCountry is string && request.resource.data.destinationCountry.size() > 0 && request.resource.data.destinationCountry.size() <= 100 &&
+            request.resource.data.trackingNumber is string && request.resource.data.trackingNumber.size() <= 150
+          ) ||
+          request.resource.data.keys().hasOnly(['amount', 'currency', 'date', 'company', 'notes', 'funding', 'createdByUid', 'createdAt'])
+        ) &&
         request.resource.data.amount is number && request.resource.data.amount > 0 &&
         request.resource.data.amount <= 1000000000000 &&
-        request.resource.data.shippingCost is number && request.resource.data.shippingCost >= 0 &&
-        request.resource.data.customsCost is number && request.resource.data.customsCost >= 0 &&
-        request.resource.data.amount == request.resource.data.shippingCost + request.resource.data.customsCost &&
-        request.resource.data.originCountry is string && request.resource.data.originCountry.size() > 0 && request.resource.data.originCountry.size() <= 100 &&
-        request.resource.data.destinationCountry is string && request.resource.data.destinationCountry.size() > 0 && request.resource.data.destinationCountry.size() <= 100 &&
-        request.resource.data.trackingNumber is string && request.resource.data.trackingNumber.size() <= 150 &&
         request.resource.data.currency in ['YER', 'SAR', 'AED', 'USD'] &&
         request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
         request.resource.data.company is string && request.resource.data.company.size() > 0 && request.resource.data.company.size() <= 150 &&
