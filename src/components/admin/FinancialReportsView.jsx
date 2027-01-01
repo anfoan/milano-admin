@@ -171,14 +171,17 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
         const status = normalizedText(order?.status);
         return ['completed', 'complete', 'مكتمل'].includes(status);
     };
+    const bondTypeValue = (bond) => bond?.type ?? bond?.bondType ?? bond?.category ?? bond?.kind ?? '';
     const isReceiptBond = (bond) => {
-        const type = normalizedText(bond?.type);
-        return ['receipt', 'receive', 'income', 'revenue', 'قبض', 'سند قبض', 'سندات القبض', 'إيراد', 'ايراد'].includes(type)
+        const type = normalizedText(bondTypeValue(bond));
+        return ['receipt', 'receipts', 'receive', 'income', 'revenue', 'قبض', 'سند قبض', 'سندات القبض', 'إيراد', 'ايراد'].includes(type)
+            || type.includes('receipt') || type.includes('receive') || type.includes('income') || type.includes('revenue')
             || type.includes('قبض') || type.includes('إيراد') || type.includes('ايراد');
     };
     const isPaymentBond = (bond) => {
-        const type = normalizedText(bond?.type);
-        return ['payment', 'expense', 'صرف', 'سند صرف', 'سندات الصرف'].includes(type) || type.includes('صرف');
+        const type = normalizedText(bondTypeValue(bond));
+        return ['payment', 'payments', 'expense', 'صرف', 'سند صرف', 'سندات الصرف'].includes(type)
+            || type.includes('payment') || type.includes('expense') || type.includes('صرف');
     };
     const orderTotal = (order) => {
         const storedTotalKey = ['total', 'totalAmount', 'grandTotal', 'finalTotal', 'amount']
@@ -189,7 +192,10 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
     const orderDate = (order) => order.completedAt || order.updatedAt || order.createdAt || order.date;
     const purchaseDate = (purchase) => purchase.date || purchase.updatedAt || purchase.createdAt;
     const expenseDate = (expense) => expense.date || expense.updatedAt || expense.createdAt;
-    const bondDate = (bond) => bond.date || bond.updatedAt || bond.createdAt;
+    const bondDate = (bond) => {
+        if (bond?.date) return `${bond.date}T${bond.time || '23:59:59'}`;
+        return bond?.updatedAt || bond?.createdAt;
+    };
     const paymentKey = (value) => {
         const payment = normalizedText(value);
         if (!payment || payment === 'cash' || payment === 'manual' || payment.includes('cash') || payment.includes('نقد') || payment.includes('كاش')) return 'cash';
@@ -275,7 +281,9 @@ const FinancialReportsView = ({ lang = 'ar', generalSettings = {}, onNavigate, o
             reference: bond.number || `BND-${String(bond.id).slice(-6).toUpperCase()}`, description: bond.notes || (isReceiptBond(bond) ? t.receiptType : t.paymentType),
             entity: bond.entityName || '---', payment: bond.paymentMethod || 'cash', status: t.documented
         }));
-        return [...salesRows, ...purchaseRows, ...expenseRows, ...bondRows].filter(row => row.date).sort((a, b) => Number(b.rawDate || 0) - Number(a.rawDate || 0));
+        return [...salesRows, ...purchaseRows, ...expenseRows, ...bondRows]
+            .filter(row => row.date)
+            .sort((a, b) => Number(b.rawDate || 0) - Number(a.rawDate || 0) || String(b.id).localeCompare(String(a.id)));
     }, [activeOrders, filteredPurchases, filteredExpenses, filteredBonds, isRTL, lang]);
 
     const visibleTransactions = useMemo(() => {
