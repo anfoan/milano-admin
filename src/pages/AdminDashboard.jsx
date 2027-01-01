@@ -414,9 +414,9 @@ const AdminDashboard = () => {
             case 'add-product':
                 return <ProductForm editingProduct={editingProduct} setEditingProduct={setEditingProduct} setActiveTab={handleTabChange} onReturnToProducts={handleReturnToProductList} lang={lang} />;
             case 'purchases':
-                return <PurchasesView lang={lang} generalSettings={generalSettings} />;
+                return <PurchasesView key="purchases" lang={lang} generalSettings={generalSettings} />;
             case 'shipping-customs':
-                return <PurchasesView lang={lang} generalSettings={generalSettings} initialView="shipping" />;
+                return <PurchasesView key="shipping-customs" lang={lang} generalSettings={generalSettings} initialView="shipping" />;
             case 'financial-reports':
                 return <FinancialReportsView lang={lang} generalSettings={generalSettings} onNavigate={handleTabChange} onViewOrder={handleViewOrder} />;
             case 'wallet':
