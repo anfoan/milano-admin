@@ -90,7 +90,7 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
         return () => { mounted = false; };
     }, [isWorker]);
     useEffect(() => {
-        const sources = { cashBoxes: 'financial_cash_box_settings', accounts: isWorker ? 'financial_account_directory' : 'financial_accounts', orders: 'orders', deposits: 'cash_deposits', approvals: 'cash_expense_approvals', expenses: 'expenses', ...(isWorker ? { handovers: 'cash_approved_handovers' } : { movements: 'account_movements' }), assignments: 'cash_order_assignments', ...(!isWorker ? { ownerCollections: 'cash_owner_collections' } : {}) };
+        const sources = { cashBoxes: 'financial_cash_box_settings', accounts: isWorker ? 'financial_account_directory' : 'financial_accounts', orders: 'orders', deposits: 'cash_deposits', approvals: 'cash_expense_approvals', expenses: 'expenses', ...(isWorker ? { handovers: 'cash_approved_handovers' } : { movements: 'account_movements' }), assignments: 'cash_order_assignments' };
         const pending = new Set(Object.keys(sources));
         let failed = false;
         setLoading(true);
@@ -111,6 +111,13 @@ const AccountsDepositsView = ({ lang = 'ar', generalSettings = {} }) => {
         listeners.push(onSnapshot(doc(db, 'settings', 'payments'), snapshot => setData(previous => ({ ...previous, methods: snapshot.data()?.custom_methods || [] })), failure => { console.error(failure); setLoadError(text('تعذر تحميل طرق الدفع.', 'Could not load payment methods.')); }));
         return () => listeners.forEach(unsubscribe => unsubscribe());
     }, [text, isWorker]);
+    useEffect(() => {
+        if (!canManage) return undefined;
+        return onSnapshot(collection(db, 'cash_owner_collections'), snapshot => setData(previous => ({ ...previous, ownerCollections: snapshot.docs.map(item => ({ ...item.data(), id: item.id })) })), failure => {
+            console.error('Owner cash collections:', failure);
+            setData(previous => ({ ...previous, ownerCollections: [] }));
+        });
+    }, [canManage]);
 
     // This private, independent ledger must never block the existing accounts.
     useEffect(() => {
